@@ -43,13 +43,13 @@ function GraphView({project:p}:{project:Project}){
  <small>{p.graph.limitations.join(" ")}</small></div>
 }
 export default function ProjectConsole({section,assessment}:{section:string;assessment:Onboarding|null}){
- const [recent,setRecent]=useState<Recent[]>([]),[pid,setPid]=useState(""),[project,setProject]=useState<Project|null>(null),[err,setErr]=useState(""),[busy,setBusy]=useState(false);
+ const [recent,setRecent]=useState<Recent[]>([]),[pid,setPid]=useState(""),[project,setProject]=useState<Project|null>(null),[err,setErr]=useState(""),[pollError,setPollError]=useState(""),[busy,setBusy]=useState(false);
  const [url,setUrl]=useState(assessment?.repository??""),[label,setLabel]=useState(assessment?.project||"Legacy migration"),[uploads,setUploads]=useState<File[]>([]),[mode,setMode]=useState<"repo"|"files">("repo"),[consent,setConsent]=useState(false),[selected,setSelected]=useState(""),[artifact,setArtifact]=useState<Artifact|null>(null),[source,setSource]=useState("");
  const input=useRef<HTMLInputElement>(null);
- function choose(id:string){setPid(id);setProject(null);setSelected("");setArtifact(null);setSource("");try{sessionStorage.setItem(key,id)}catch{}}
+ function choose(id:string){setPollError("");setPid(id);setProject(null);setSelected("");setArtifact(null);setSource("");try{sessionStorage.setItem(key,id)}catch{}}
  useEffect(()=>{let alive=true;let saved="";try{saved=sessionStorage.getItem(key)||""}catch{};if(saved)setPid(saved);api<Recent[]>("projects").then(rows=>{if(!alive)return;setRecent(rows);if(!saved&&rows.length)choose(rows[0].project_id)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[]);
- useEffect(()=>{if(!pid)return;let alive=true;let timer:ReturnType<typeof setTimeout>;async function poll(){try{const p=await api<Project>("projects/"+pid);if(alive){setProject(p);setErr("")}}catch(e){if(alive)setErr(String(e))}finally{if(alive)timer=setTimeout(poll,3000)}}void poll();return()=>{alive=false;clearTimeout(timer)}},[pid]);
- const unit=project?.units.find(u=>u.unit_id===selected)??project?.units.find(u=>u.proposal_id);
+ useEffect(()=>{if(!pid)return;let alive=true;let timer:ReturnType<typeof setTimeout>;async function poll(){try{const p=await api<Project>("projects/"+pid);if(alive){setProject(p);setPollError("");setRecent(rows=>rows.map(row=>row.project_id===p.project_id?{...row,status:p.status}:row))}}catch(e){if(alive)setPollError(String(e))}finally{if(alive)timer=setTimeout(poll,3000)}}void poll();return()=>{alive=false;clearTimeout(timer)}},[pid]);
+ const unit=project?.units.find(u=>u.unit_id===selected&&u.proposal_id)??project?.units.find(u=>u.proposal_id);
  useEffect(()=>{let alive=true;setArtifact(null);if(unit?.proposal_id)api<Artifact>("proposals/"+unit.proposal_id).then(a=>{if(alive)setArtifact(a)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[unit?.proposal_id]);
  useEffect(()=>{let alive=true;setSource("");if(pid&&unit)api<{source:string}>("projects/"+pid+"/source?path="+encodeURIComponent(unit.files[0])).then(d=>{if(alive)setSource(d.source)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[pid,unit?.unit_id]);
  async function start(){
@@ -72,7 +72,7 @@ export default function ProjectConsole({section,assessment}:{section:string;asse
  const samples=reports.flatMap(h=>(h.report.evidence?.samples??h.report.counterexamples??[]).map(s=>({...s,unit:h.unit,revision:h.revision})));
  const currentPass=project?.review_counts.assurance_pass_reported??0;
  return <div className="project-console">
- {err&&<div role="alert" className="notice"><AlertCircle size={17}/> {err}</div>}
+ {(err||pollError)&&<div role="alert" className="notice"><AlertCircle size={17}/> {err||pollError}</div>}
  {section==="workspace"&&<section className="panel live-workflow"><div className="bar"><div><div className="eyebrow">01 / SOURCE INGESTION</div><h2>Connect legacy repository</h2></div><GitBranch size={26}/></div><p>Import public GitHub COBOL source or upload your own ZIP. One click starts analysis, generation, independent verification and bounded repair.</p>
  <div className="live-actions"><button aria-pressed={mode==="repo"} onClick={()=>setMode("repo")}>GitHub repository</button><button aria-pressed={mode==="files"} onClick={()=>setMode("files")}>Upload files / ZIP</button></div>
  <label className="form-field">Project name<input value={label} onChange={e=>setLabel(e.target.value)} maxLength={200}/></label>
@@ -81,7 +81,7 @@ export default function ProjectConsole({section,assessment}:{section:string;asse
  <button className="primary" disabled={busy||!consent||(mode==="repo"?!url.trim():!uploads.length)} onClick={()=>void start()}><Code2 size={18}/> {busy?"Importing source…":"Modernize legacy → Python"} <ArrowRight size={17}/></button><small>Once accepted, the server continues even when you close this tab. No automatic production deployment.</small></section>}
  <section className="panel live-workflow"><div className="bar"><div><div className="eyebrow">LIVE PROJECT</div><h2>{project?.label??"Select a project"}</h2></div>{project&&<Status value={project.status}/>}</div>
  <label className="form-field">Project<select value={pid} onChange={e=>choose(e.target.value)}><option value="">Select project</option>{recent.map(p=><option key={p.project_id} value={p.project_id}>{p.label} · {fmt(p.status)}</option>)}{pid&&!recent.some(p=>p.project_id===pid)&&<option value={pid}>{pid.slice(0,8)}</option>}</select></label>
- {project&&<><small>{project.origin} · {project.project_id}</small><Metrics project={project}/><div className="pipeline-track">{[["Imported",project.assessment.files>0],["Indexed",project.runs.length===project.assessment.partitions.length&&project.runs.length>0],["Generated",project.runs.length>0&&project.runs.every(r=>r.status==="proposals_ready")],["Assurance",project.status==="complete"]].map(([k,done])=><div key={String(k)} className={done?"done":""}>{done?"✓":"○"} {k}</div>)}</div>
+ {project&&<><small>{project.origin} · {project.project_id}</small><Metrics project={project}/><div className="pipeline-track">{[["Imported",project.assessment.files>0],["Indexed",project.runs.length===project.assessment.partitions.length&&project.runs.length>0],["Generated",project.runs.length===project.assessment.partitions.length&&project.runs.length>0&&project.runs.every(r=>r.status==="proposals_ready")],["Assurance",project.status==="complete"]].map(([k,done])=><div key={String(k)} className={done?"done":""}>{done?"✓":"○"} {k}</div>)}</div>
  {active(project.status)&&<p role="status">Server pipeline is running. This page refreshes automatically.</p>}{project.error&&<p role="alert">{project.error}</p>}
  {project.assessment.blocked_components.length>0&&<div className="notice">{project.assessment.blocked_components.length} dependency components blocked for review. See Legacy X-Ray.</div>}</>}
  {!project&&!busy&&<p>No project loaded. Import source in Project Workspace.</p>}</section>

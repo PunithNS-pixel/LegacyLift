@@ -119,13 +119,13 @@ def verify_handoff(h):
     except (ValueError,SyntaxError,KeyError,TypeError,RecursionError,subprocess.SubprocessError,OSError) as exc:
         # An independently checked compiled fixture is not a general COBOL verifier.
         from modernization import demo_review
-        if h["entry"]=="bank-core.cbl" and source==demo_review.SOURCE.read_text() and demo_review.matches_reviewed(a["python_code"]):
+        if Path(h["entry"]).name=="bank-core.cbl" and source==demo_review.SOURCE.read_text() and demo_review.matches_reviewed(a["python_code"]):
             try:
-                report=demo_review.compare(a,500)
+                report=demo_review.compare(a,500,entry=h["entry"],include_samples=True)
                 verdict="fail" if report["failed"] else "pass"
                 cases=report["counterexamples"]
                 detail={"method":"reviewed AST fixture vs compiled COBOL","sample_count":report["tests"],
-                        "passed":report["passed"],"failed":report["failed"],"formal_scope":"none; sampled checks only"}
+                        "passed":report["passed"],"failed":report["failed"],"samples":report["samples"],"formal_scope":"none; sampled checks only"}
             except (ValueError,subprocess.SubprocessError,OSError):
                 verdict,cases,detail="inconclusive",[],{"reason":"banking fixture check unavailable"}
         else:
