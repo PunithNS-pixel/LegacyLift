@@ -47,7 +47,7 @@ try {
   await page.goto("http://localhost:3000/"+path);
   await page.getByRole("heading",{name:heading,exact:true}).waitFor();
   await page.getByRole("heading",{name:"CI test project"}).waitFor();
-  if(path==="xray"){await page.getByRole("img",{name:"Backend dependency graph"}).waitFor();await page.getByRole("button",{name:"interest.cbl",exact:true}).click();await page.getByText("IDENTIFICATION DIVISION.",{exact:true}).waitFor()}
+  if(path==="xray"){await page.getByRole("group",{name:"Backend dependency graph"}).waitFor();await page.getByRole("button",{name:"interest.cbl",exact:true}).click();await page.getByText("IDENTIFICATION DIVISION.",{exact:true}).waitFor()}
   if(path==="studio")await page.getByText("print(50000)",{exact:true}).waitFor();
   if(path==="twin")await page.getByRole("cell",{name:"50000",exact:true}).first().waitFor();
   if(path==="passport")await page.getByRole("button",{name:"Candidate ZIP"}).waitFor();

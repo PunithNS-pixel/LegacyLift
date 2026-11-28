@@ -21,3 +21,18 @@ def test_never_executes_unknown_python():
 def test_provenance():
     h=handoff(CODE);h["sources"]["interest.cbl"]+=" "
     with pytest.raises(ValueError,match="fingerprint"): verify_handoff(h)
+
+@pytest.mark.skipif(not shutil.which("cobc"),reason="GnuCOBOL required")
+def test_nested_banking_fixture_samples():
+    from modernization import demo_review
+    source=demo_review.SOURCE.read_text()
+    code=demo_review.reviewed_code()
+    entry="src/bank-core.cbl"
+    e={"source_hashes":{entry:sha(source)},"python_sha256":sha(code)}
+    h={"entry":entry,"sources":{entry:source},"artifact":{"evidence":e,"python_code":code,
+        "proposal_id":fingerprint(e),"status":"unverified","deployment_allowed":False}}
+    result=verify_handoff(h)
+    assert result["verdict"]=="pass"
+    assert result["evidence"]["sample_count"]==500
+    assert len(result["evidence"]["samples"])==19
+    assert all(s["expected"]==s["actual"] for s in result["evidence"]["samples"])
