@@ -1,4 +1,30 @@
 services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: legacylift
+      POSTGRES_USER: legacylift_owner
+      POSTGRES_PASSWORD: ${PGOWNER_PASSWORD:?set PGOWNER_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legacylift_owner -d legacylift"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  db-migrate:
+    build: .
+    command: ["python","-m","modern_bank.db","--demo-seed"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGOWNER: legacylift_owner
+      PGOWNER_PASSWORD: ${PGOWNER_PASSWORD:?set PGOWNER_PASSWORD in .env}
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
   modernization:
     build: .
     ports:
@@ -9,7 +35,17 @@ services:
       - ALL
     mem_limit: 512m
     pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
     volumes:
       - bank-state:/app/bank-state
 volumes:
   bank-state:
+  postgres-data:

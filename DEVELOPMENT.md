@@ -16,3 +16,6 @@ Literal CALL/COPY discovery, cycle-safe dependency closure, SHA-256 source inven
 
 ## v0.3 — legacy banking demo
 See legacy/README.md for operation commands, fixed-width record layout and durable journal protocol. Monetary business logic is executed in COBOL; the trusted Python adapter provides account metadata and storage. The new tests exercise the actual compiled binary when GnuCOBOL is available. The parser is still a limited subset and does not translate this entire program yet.
+
+## v0.4
+Modern reference bank and PostgreSQL setup: see modern_bank/README.md. Copy .env.example to .env and replace secrets before Docker Compose. The previous CLI still works; bank API routes require X-Bank-Token. No real data or credentials in git.
