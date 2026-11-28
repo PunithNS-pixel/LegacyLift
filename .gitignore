@@ -8,3 +8,6 @@ __pycache__/
 build/
 artifacts/
 .DS_Store
+
+*.dump
+*.backup

@@ -15,6 +15,8 @@ def connect(owner=False, **overrides):
              password=os.environ["PGOWNER_PASSWORD" if owner else "PGPASSWORD"],
              connect_timeout=5,options="-c statement_timeout=10000 -c lock_timeout=5000 -c idle_in_transaction_session_timeout=10000",
              application_name="legacylift-migration" if owner else "legacylift-bank",row_factory=dict_row)
+    if os.getenv("PGSSLMODE"): cfg["sslmode"]=os.environ["PGSSLMODE"]
+    if os.getenv("PGSSLROOTCERT"): cfg["sslrootcert"]=os.environ["PGSSLROOTCERT"]
     cfg.update(overrides)
     return psycopg.connect(**cfg)
 
@@ -33,7 +35,7 @@ def migrate(conn):
             conn.execute("INSERT INTO bank.schema_migrations VALUES (%s,%s)",(path.name,fingerprint))
 
 def provision_app(conn, name, password):
-    if not name or len(password)<16: raise ValueError("use an application database password of at least 16 characters")
+    if not name or len(password)<16 or password.startswith('REPLACE_'): raise ValueError("use an application database password of at least 16 characters")
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(900,2)")
         if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s",(name,)).fetchone():

@@ -16,3 +16,6 @@ def test_rules(op,a,b,x,expected): assert apply(op,a,b,x)==expected
 
 def test_bad_request():
     with pytest.raises(ValueError): validate({"operation":"DEPOSIT"})
+
+def test_malformed_operation():
+    with pytest.raises(ValueError): validate({"operation":[]})

@@ -6,6 +6,7 @@ from .rules import OPS,MAX,apply
 def validate(req):
     if not isinstance(req,dict): raise ValueError("expected object")
     op=req.get("operation")
+    if not isinstance(op,str): raise ValueError("invalid operation")
     tx=req.get("transaction_id")
     if not isinstance(tx,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}",tx): raise ValueError("invalid transaction ID")
     def account(value,prefix):
@@ -18,7 +19,7 @@ def validate(req):
     if op=="CREATE":
         required|={"customer_id","account_type"}
         account(req.get("customer_id"),"CUS")
-        if req.get("account_type") not in {"SAVINGS","CURRENT"}: raise ValueError("invalid account type")
+        if req.get("account_type") not in ("SAVINGS","CURRENT"): raise ValueError("invalid account type")
     elif op in OPS:
         required.add("amount_paise")
         amount=req.get("amount_paise")
@@ -54,7 +55,7 @@ def execute(conn,req):
             else:
                 new={"account_id":aid,"customer_id":req["customer_id"],"balance_paise":0,
                      "account_type":req["account_type"],"status":"ACTIVE"}
-                conn.execute("INSERT INTO bank.accounts VALUES (%s,%s,%s,%s,%s)",tuple(new.values()))
+                conn.execute("INSERT INTO bank.accounts(account_id,customer_id,balance_paise,account_type,status) VALUES (%s,%s,%s,%s,%s)",tuple(new.values()))
                 changes[aid]={"before":None,"after":new}
         elif not a or (target and not b): status="ACCOUNT_NOT_FOUND"
         elif a["status"]!="ACTIVE" or (b and b["status"]!="ACTIVE"): status="ACCOUNT_INACTIVE"
