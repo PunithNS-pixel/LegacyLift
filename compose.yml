@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: legacylift
+      POSTGRES_USER: legacylift_owner
+      POSTGRES_PASSWORD: ${PGOWNER_PASSWORD:?set PGOWNER_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legacylift_owner -d legacylift"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  db-migrate:
+    build: .
+    command: ["python","-m","modern_bank.db","--demo-seed"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGOWNER: legacylift_owner
+      PGOWNER_PASSWORD: ${PGOWNER_PASSWORD:?set PGOWNER_PASSWORD in .env}
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+  modernization:
+    build: .
+    ports:
+      - "127.0.0.1:8090:8000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-8192}
+      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-4096}
+      LLM_PROVIDER: ${LLM_PROVIDER:-https}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    volumes:
+      - bank-state:/app/bank-state
+  worker:
+    build: .
+    command: ["python","-m","modernization.worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-8192}
+      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-4096}
+      LLM_PROVIDER: ${LLM_PROVIDER:-https}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+volumes:
+  bank-state:
+  postgres-data:
