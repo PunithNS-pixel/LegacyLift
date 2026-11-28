@@ -53,6 +53,8 @@ def provision_app(conn, name, password):
         conn.execute(sql.SQL("GRANT USAGE ON SCHEMA ll_modern TO {}").format(role))
         conn.execute(sql.SQL("GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ll_modern TO {}").format(role))
         conn.execute(sql.SQL("GRANT UPDATE (status,attempts,lease_token,lease_until,available_at,proposal_id,error,updated_at) ON ll_modern.jobs TO {}").format(role))
+        conn.execute(sql.SQL("GRANT UPDATE (status,updated_at) ON ll_modern.runs TO {}").format(role))
+        conn.execute(sql.SQL("GRANT UPDATE (state,job_id,reason) ON ll_modern.run_units TO {}").format(role))
 
 def seed_demo(conn):
     # Deliberately separate from live migration. Never overwrite existing accounts.

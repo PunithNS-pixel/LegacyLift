@@ -4,13 +4,15 @@ import time
 import psycopg
 from psycopg_pool import PoolTimeout,TooManyRequests
 from modern_bank.pool import bank_connection,close_pool
-from . import jobs,semantic,artifacts
+from . import jobs,semantic,artifacts,orchestrator
 from .llm import proposal,ConfigurationError,ModelError
 
 log=logging.getLogger("legacy-worker")
 
 def work_once():
-    with bank_connection() as conn: job=jobs.claim(conn)
+    with bank_connection() as conn:
+        orchestrator.tick(conn)
+        job=jobs.claim(conn)
     if not job: return False
     req=job["request"]
     rid=job["repository_id"]
