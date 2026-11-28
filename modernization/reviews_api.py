@@ -42,3 +42,6 @@ def handoff(rid:str,uid:str): return call(reviews.handoff,rid,uid)
 
 @router.get("/assurance/runs/{rid}",dependencies=[Depends(assurance_auth)])
 def assurance_run(rid:str): return call(reviews.overview,rid)
+
+@router.get("/runs/{rid}/units/{uid}/source",dependencies=[Depends(auth)])
+def unit_source(rid:str,uid:str): return call(reviews.source_for_unit,rid,uid)

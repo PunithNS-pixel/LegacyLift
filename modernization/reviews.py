@@ -112,3 +112,14 @@ def handoff(conn,run_id,unit_id):
         return {"run_id":run_id,"unit_id":unit_id,"repository_id":run["repository_id"],
             "entry":unit["files"][0],"revision":current["revision"],
             "sources":sources,"artifact":artifact,"deployment_allowed":False}
+
+def source_for_unit(conn,run_id,unit_id):
+    with conn.transaction():
+        run=orchestrator.status(conn,run_id)
+        unit=next((u for u in run["units"] if u["unit_id"]==unit_id),None)
+        if unit is None: raise KeyError("unit not found")
+        repo=semantic.load(conn,run["repository_id"])
+        result={p:repo["files"][p] for p in unit["files"]}
+        if any(sha(v)!=repo["manifest"][p] for p,v in result.items()):
+            raise ValueError("source content does not match manifest")
+        return {"files":result,"unit_id":unit_id}

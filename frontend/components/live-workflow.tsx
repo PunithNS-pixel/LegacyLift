@@ -46,7 +46,13 @@ export default function LiveWorkflow({files,section}:{files:Source[];section:str
  const unit=run?.units.find(u=>u.unit_id===selected)??run?.units.find(u=>u.proposal_id);
  const pid=unit?.proposal_id;
  useEffect(()=>{let active=true;setArtifact(null);if(pid)request<Artifact>("proposals/"+pid).then(a=>{if(active)setArtifact(a)}).catch(e=>{if(active)setError(String(e))});return()=>{active=false}},[pid]);
- useEffect(()=>{setSource(files.find(f=>f.name===unit?.files[0])?.text??"")},[files,unit?.unit_id]);
+ useEffect(()=>{
+   let active=true;setSource("");
+   if(runId&&unit)request<{files:Record<string,string>}>("runs/"+runId+"/units/"+unit.unit_id+"/source")
+      .then(s=>{if(active)setSource(Object.values(s.files).join("\n\n"))})
+      .catch(e=>{if(active)setError(String(e))});
+   return()=>{active=false};
+ },[runId,unit?.unit_id]);
  function resetView(id:string){setRun(null);setArtifact(null);setSelected("");setRunId(id);try{sessionStorage.setItem(key,id)}catch{}}
  async function start(){
    if(!consent||generation.current)return;
@@ -91,7 +97,7 @@ export default function LiveWorkflow({files,section}:{files:Source[];section:str
      <button className="primary" disabled={!consent||!!busy||(zip?!partition:!eligible.length)} onClick={()=>void start()}><Code2 size={17}/> Modernize {zip?"selected partition":"source files"}</button>
    </>}
    <div className="live-actions"><label className="live-check"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> Automatically verify and recheck repairs while this page is open</label>
-     {runId&&<button onClick={()=>{setAuto(true);setError("");setRunId(runId)}}><RefreshCw size={15}/> Auto verify enabled</button>}</div>
+     {runId&&<button disabled={!!busy} onClick={async()=>{setBusy("Independent verification in progress");setError("");try{await request("verify-run/"+runId,{method:"POST"});setRun(await request<Run>("runs/"+runId+"/review"))}catch(e){setError(String(e))}finally{setBusy("")}}}><RefreshCw size={15}/> Verify now</button>}</div>
    {busy&&<p role="status" className="notice">{busy}…</p>}{error&&<p role="alert" className="notice">{error}</p>}
    {!run&&<p>No active run loaded. Start from Project Workspace or Modernization Studio.</p>}
    {run&&<>
