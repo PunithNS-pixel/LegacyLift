@@ -1,0 +1,43 @@
+{
+    "test": "POST_LOAD_DATA_INTEGRITY",
+    "opening_balances": {
+        "LOAD001": 100000000,
+        "LOAD002": 100000000
+    },
+    "closing_balances": {
+        "LOAD001": 99999500,
+        "LOAD002": 100000500
+    },
+    "total_before": 200000000,
+    "total_after": 200000000,
+    "money_loss_paise": 0,
+    "committed_transactions": 29905,
+    "ledger_entries": 59810,
+    "transaction_errors": [],
+    "ledger_verification": {
+        "total_entries": 59810,
+        "checks": {
+            "valid_entries": true,
+            "unique_entries": true,
+            "balanced_transactions": true,
+            "ledger_reconciled": true,
+            "valid_balances": true
+        },
+        "invalid_entries": [],
+        "duplicate_entries": [],
+        "unbalanced_transactions": {},
+        "balance_mismatches": {},
+        "status": "PASS"
+    },
+    "checks": {
+        "money_conserved": true,
+        "no_negative_balances": true,
+        "transactions_executed": true,
+        "unique_transaction_ids": true,
+        "correct_transaction_entries": true,
+        "no_orphan_ledger_entries": true,
+        "ledger_count_correct": true,
+        "ledger_reconciled": true
+    },
+    "status": "PASS"
+}

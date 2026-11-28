@@ -70,11 +70,11 @@ def matches_reviewed(code):
         return ast.dump(ast.parse(code),include_attributes=False)==ast.dump(ast.parse(reviewed_code()),include_attributes=False)
     except (SyntaxError,ValueError,RecursionError): return False
 
-def validate(artifact,source):
+def validate(artifact,source,entry="bank-core.cbl"):
     evidence=artifact["evidence"]
     if sha(artifact["python_code"])!=evidence["python_sha256"] or fingerprint(evidence)!=artifact["proposal_id"]:
         raise ValueError("proposal provenance mismatch")
-    if evidence["source_hashes"].get("bank-core.cbl")!=sha(source):
+    if evidence["source_hashes"].get(entry)!=sha(source):
         raise ValueError("source hash mismatch")
     if not matches_reviewed(artifact["python_code"]):
         raise ValueError("proposal differs from reviewed fixture; manual review required")
@@ -107,18 +107,19 @@ def oracle(binary,case):
     status,a,b=result.stdout.strip().splitlines()
     return status.strip(),int(a),int(b)
 
-def compare(artifact,n=500):
+def compare(artifact,n=500,entry="bank-core.cbl",include_samples=False):
     source=SOURCE.read_text()
-    validate(artifact,source)
-    mismatches=[]
+    validate(artifact,source,entry)
+    mismatches=[]; samples=[]
     with tempfile.TemporaryDirectory() as tmp:
         binary=Path(tmp)/"bank-core"
         subprocess.run(["cobc","-x","-free","-o",str(binary),str(SOURCE)],check=True,timeout=30)
         for case in cases(n):
             expected=oracle(binary,case)
             actual=bank_core(*case)
-            if actual!=expected:
-                mismatches.append({"input":list(case),"expected":list(expected),"actual":list(actual)})
+            item={"input":list(case),"expected":list(expected),"actual":list(actual)}
+            if include_samples and len(samples)<19: samples.append(item)
+            if actual!=expected: mismatches.append(item)
         # Deliberate threshold mutant, computed without running generated code.
         case=("INTEREST",1000000,0,0)
         expected=oracle(binary,case)
@@ -129,7 +130,7 @@ def compare(artifact,n=500):
         "passed":n-len(mismatches),"failed":len(mismatches),"counterexamples":mismatches[:20],
         "deliberate_mutation_demo":mutation,"mutation_detected":expected!=mutant_actual,
         "scope":"reviewed AST-equivalent fixture; canonical uppercase operation names and unsigned 12-digit paise; sampled tests, not proof",
-        "deployment_allowed":False}
+        "deployment_allowed":False,**({"samples":samples} if include_samples else {})}
 
 def main():
     parser=argparse.ArgumentParser()

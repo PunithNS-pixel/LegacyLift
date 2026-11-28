@@ -16,6 +16,7 @@ class Report(BaseModel):
     verifier:str=Field(min_length=1,max_length=120)
     evidence_sha256:str=Field(pattern=r"^[0-9a-f]{64}$")
     counterexamples:list[dict]=Field(default_factory=list,max_length=30)
+    evidence:dict|None=None
 
 def assurance_auth(x_assurance_token:str=Header(default="")):
     key=os.getenv("ASSURANCE_REPORT_TOKEN","")
@@ -41,3 +42,6 @@ def handoff(rid:str,uid:str): return call(reviews.handoff,rid,uid)
 
 @router.get("/assurance/runs/{rid}",dependencies=[Depends(assurance_auth)])
 def assurance_run(rid:str): return call(reviews.overview,rid)
+
+@router.get("/runs/{rid}/units/{uid}/source",dependencies=[Depends(auth)])
+def unit_source(rid:str,uid:str): return call(reviews.source_for_unit,rid,uid)

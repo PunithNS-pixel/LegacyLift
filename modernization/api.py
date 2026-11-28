@@ -81,3 +81,6 @@ from fastapi import Depends
 
 @app.get("/api/runs/{run_id}/passport",dependencies=[Depends(bank_auth)])
 def migration_passport(run_id:str): return db_call(build_passport,run_id)
+
+from .projects_api import router as projects_router
+app.include_router(projects_router)

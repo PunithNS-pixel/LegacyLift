@@ -79,6 +79,59 @@ services:
     depends_on:
       db-migrate:
         condition: service_completed_successfully
+  assurance:
+    build: .
+    command: ["uvicorn","assurance.live_api:app","--host","0.0.0.0","--port","8002"]
+    environment:
+      ASSURANCE_LOCAL_FIXTURE: "1"
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    depends_on:
+      modernization:
+        condition: service_started
+  project-worker:
+    build: .
+    command: ["python","-m","modernization.project_worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-8192}
+      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-4096}
+      LLM_PROVIDER: ${LLM_PROVIDER:-https}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      assurance:
+        condition: service_started
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    depends_on:
+      - modernization
+      - assurance
 volumes:
   bank-state:
   postgres-data:

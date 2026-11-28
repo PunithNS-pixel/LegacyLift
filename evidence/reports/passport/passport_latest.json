@@ -1,0 +1,176 @@
+{
+    "schema_version": "1.0.0",
+    "project": "LegacyLift",
+    "passport_id": "f7e30513-72cd-4073-8ceb-4f723a383d36",
+    "verification_id": "921e2cbe-8d5d-49c5-a730-8847a79df5d4",
+    "issued_at": "2026-11-28T08:41:44.844740+00:00",
+    "verification_generated_at": "2026-11-28T08:41:09.002196+00:00",
+    "document_type": "VERIFICATION_PASSPORT",
+    "scope": "Controlled assurance banking benchmark",
+    "status": "PASS",
+    "modules": [
+        {
+            "module": "A",
+            "name": "Differential Execution",
+            "status": "PASS",
+            "execution_mode": "LIVE",
+            "duration_seconds": 3.796
+        },
+        {
+            "module": "B",
+            "name": "Formal Verification",
+            "status": "PASS",
+            "execution_mode": "LIVE",
+            "duration_seconds": 0.009
+        },
+        {
+            "module": "C",
+            "name": "Business Invariants",
+            "status": "PASS",
+            "execution_mode": "LIVE",
+            "duration_seconds": 1.714
+        },
+        {
+            "module": "D",
+            "name": "Reliability Verification",
+            "status": "PASS",
+            "execution_mode": "SAVED_EVIDENCE",
+            "duration_seconds": 0.001
+        },
+        {
+            "module": "E",
+            "name": "Mutation Testing",
+            "status": "PASS",
+            "execution_mode": "LIVE",
+            "duration_seconds": 5.086
+        }
+    ],
+    "summary": {
+        "total_modules": 5,
+        "passed": 5,
+        "failed": 0,
+        "partially_verified": 0,
+        "errors": 0,
+        "incomplete": 0
+    },
+    "formal_verification": {
+        "solver_status": "UNSAT",
+        "status": "PASS",
+        "details": {
+            "model_type": "SOURCE_DERIVED",
+            "domain": {
+                "minimum": 0,
+                "maximum": 10000000
+            },
+            "legacy_expression": "If(balance >= 10000, (balance*5)/100, (balance*3)/100)",
+            "modern_expression": "If(10000 <= balance, (balance*5)/100, (balance*3)/100)",
+            "status": "UNSAT",
+            "message": "Equivalent within supported model and domain",
+            "formal_check_passed": true
+        }
+    },
+    "mutation_testing": {
+        "total_mutants": 30,
+        "detected_mutants": 30,
+        "surviving_mutants": 0,
+        "execution_errors": 0,
+        "mutation_score_percent": 100.0
+    },
+    "reliability": {
+        "status": "PASS",
+        "summary": {
+            "functional_reliability_passed": true,
+            "performance_targets_met": true,
+            "zero_recorded_http_failures": true,
+            "maximum_tested_users": 500,
+            "optimized_workloads_passed": 4
+        },
+        "stress_test": {
+            "users": 500,
+            "before_failures": 324,
+            "after_failures": 0,
+            "before_p95_ms": 38000.0,
+            "after_p95_ms": 1800.0,
+            "p95_reduction_percent": 95.26,
+            "before_rps": 15.915795748005781,
+            "after_rps": 211.61643687001657,
+            "throughput_improvement_percent": 1229.6
+        },
+        "performance_comparison": [
+            {
+                "users": 10,
+                "before_failures": 0,
+                "after_failures": 0,
+                "before_p95_ms": 450.0,
+                "after_p95_ms": 39.0,
+                "p95_reduction_percent": 91.33,
+                "before_rps": 8.112292609532398,
+                "after_rps": 9.607444359533991,
+                "throughput_improvement_percent": 18.43
+            },
+            {
+                "users": 50,
+                "before_failures": 8,
+                "after_failures": 0,
+                "before_p95_ms": 9900.0,
+                "after_p95_ms": 37.0,
+                "p95_reduction_percent": 99.63,
+                "before_rps": 14.506129221892802,
+                "after_rps": 46.22400786839153,
+                "throughput_improvement_percent": 218.65
+            },
+            {
+                "users": 100,
+                "before_failures": 135,
+                "after_failures": 0,
+                "before_p95_ms": 14000.0,
+                "after_p95_ms": 41.0,
+                "p95_reduction_percent": 99.71,
+                "before_rps": 14.647642620522706,
+                "after_rps": 91.63819581824927,
+                "throughput_improvement_percent": 525.62
+            },
+            {
+                "users": 500,
+                "before_failures": 324,
+                "after_failures": 0,
+                "before_p95_ms": 38000.0,
+                "after_p95_ms": 1800.0,
+                "p95_reduction_percent": 95.26,
+                "before_rps": 15.915795748005781,
+                "after_rps": 211.61643687001657,
+                "throughput_improvement_percent": 1229.6
+            }
+        ],
+        "execution_mode": "SAVED_EVIDENCE"
+    },
+    "evidence": {
+        "pipeline_sha256": "e4eae02bda88237eca0b6720ef162fc3c52b8ed374d1e7e08c9c8a4e7f866364",
+        "pipeline_checksum_valid": true,
+        "reliability_sha256": "eee8270308fa9152eb3f6a5bf7813a65498be03bcaf8d490267f246e8437b6b4",
+        "reliability_checksum_valid": true
+    },
+    "deployment": {
+        "approved": false,
+        "decision": "BLOCKED",
+        "blockers": [
+            {
+                "module": "INTEGRATION",
+                "reason": "Production application integration not verified"
+            },
+            {
+                "module": "PROVENANCE",
+                "reason": "Saved reliability evidence is not source-revision bound"
+            }
+        ]
+    },
+    "limitations": [
+        "Verification targets controlled banking fixtures",
+        "Reliability uses previously generated evidence",
+        "Reliability evidence is not bound to the current source revision",
+        "Formal verification covers the supported interest model",
+        "Mutation score covers 30 selected defects",
+        "Uploaded application verification is not yet integrated"
+    ],
+    "production_ready": false
+}

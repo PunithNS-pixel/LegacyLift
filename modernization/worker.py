@@ -26,7 +26,7 @@ def work_once():
         with bank_connection() as conn: jobs.finish(conn,job,artifact)
     except (ValueError,KeyError,ConfigurationError) as exc:
         log.warning("job %s rejected: %s",job["job_id"],type(exc).__name__)
-        with bank_connection() as conn: jobs.fail(conn,job,"invalid request or provider configuration",False)
+        with bank_connection() as conn: jobs.fail(conn,job,str(exc)[:300],False)
     except ModelError as exc:
         # Adapter messages are fixed diagnostics, not provider payloads or source.
         log.warning("job %s model failure: %s",job["job_id"],str(exc))

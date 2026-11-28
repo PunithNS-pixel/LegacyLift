@@ -61,6 +61,7 @@ def overview(conn,run_id):
         "assurance_status":"external_reports_not_independently_validated_here","deployment_allowed":False}
 
 def submit(conn,run_id,unit_id,report):
+    if report.get("evidence") is not None and fingerprint(report["evidence"])!=report["evidence_sha256"]: raise ValueError("evidence fingerprint mismatch")
     if len(stable(report))>20000: raise ValueError("report exceeds size limit")
     if report["verdict"]=="fail":
         if not report["counterexamples"] or len(stable(report["counterexamples"]))>16000:
@@ -111,3 +112,14 @@ def handoff(conn,run_id,unit_id):
         return {"run_id":run_id,"unit_id":unit_id,"repository_id":run["repository_id"],
             "entry":unit["files"][0],"revision":current["revision"],
             "sources":sources,"artifact":artifact,"deployment_allowed":False}
+
+def source_for_unit(conn,run_id,unit_id):
+    with conn.transaction():
+        run=orchestrator.status(conn,run_id)
+        unit=next((u for u in run["units"] if u["unit_id"]==unit_id),None)
+        if unit is None: raise KeyError("unit not found")
+        repo=semantic.load(conn,run["repository_id"])
+        result={p:repo["files"][p] for p in unit["files"]}
+        if any(sha(v)!=repo["manifest"][p] for p,v in result.items()):
+            raise ValueError("source content does not match manifest")
+        return {"files":result,"unit_id":unit_id}
