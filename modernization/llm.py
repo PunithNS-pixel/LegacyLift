@@ -20,7 +20,7 @@ Preserve monetary integer paise, COBOL arithmetic, input/output behavior and sid
 Do not invent absent dependencies or change business policy. Expose unknowns as assumptions.
 Do not use network, subprocesses, filesystem or external packages in the proposed business logic.
 Return only a JSON object with keys python_code (string), notes (array of strings), assumptions (array of strings).
-Do not claim successful verification. No tool calls."""
+Translate only the requested entry program. Use other sources as context, not extra standalone translations. Keep notes and assumptions concise. Do not claim successful verification. No tool calls."""
 
 def provider_config():
     url=os.getenv("LLM_CHAT_URL","")
@@ -39,13 +39,35 @@ def provider_config():
     if key: headers["Authorization"]="Bearer "+key
     return url,model,headers,False
 
+# Native Ollama structured output constrains the three required proposal fields.
+PROPOSAL_SCHEMA={"type":"object","properties":{
+    "python_code":{"type":"string"},
+    "notes":{"type":"array","items":{"type":"string"}},
+    "assumptions":{"type":"array","items":{"type":"string"}}},
+    "required":["python_code","notes","assumptions"],"additionalProperties":False}
+
+def local_limits():
+    try:
+        context=int(os.getenv("LLM_NUM_CTX","8192"))
+        output=int(os.getenv("LLM_NUM_PREDICT","4096"))
+    except ValueError as exc:
+        raise ConfigurationError("LLM_NUM_CTX and LLM_NUM_PREDICT must be integers") from exc
+    if not 4096<=context<=32768 or not 512<=output<=8192 or output>context-1024:
+        raise ConfigurationError("invalid local context/output budget; reserve at least 1024 prompt tokens")
+    return context,output
+
 def complete(messages):
     url,model,headers,local=provider_config()
     headers["Content-Type"]="application/json"
     body={"model":model,"messages":messages,"temperature":0}
-    if local: body.update({"response_format":{"type":"json_object"},"max_tokens":2048})
+    if local:
+        context,output=local_limits()
+        # URL has already been exactly allowlisted; no user-controlled redirect.
+        url=url.removesuffix("/v1/chat/completions")+"/api/chat"
+        body={"model":model,"messages":messages,"stream":False,"format":PROPOSAL_SCHEMA,
+              "options":{"temperature":0,"num_ctx":context,"num_predict":output}}
     try:
-        with httpx.Client(timeout=httpx.Timeout(180 if local else 90,connect=10),follow_redirects=False,trust_env=not local) as client:
+        with httpx.Client(timeout=httpx.Timeout(360 if local else 90,connect=10),follow_redirects=False,trust_env=not local) as client:
             with client.stream("POST",url,headers=headers,json=body) as response:
                 response.raise_for_status()
                 chunks=[]; size=0
@@ -54,11 +76,27 @@ def complete(messages):
                     if size>500000: raise ModelError("provider response exceeded limit")
                     chunks.append(chunk)
         payload=json.loads(b"".join(chunks))
-        content=payload["choices"][0]["message"]["content"]
-        if not isinstance(content,str): raise ModelError("provider returned no text")
+        if local:
+            if payload.get("done_reason")=="length":
+                raise ModelError("generation reached token limit; increase output budget or split migration unit")
+            if payload.get("done") is not True or payload.get("done_reason")!="stop":
+                raise ModelError("local generation did not finish normally")
+            content=payload["message"]["content"]
+        else:
+            choice=payload["choices"][0]
+            if choice.get("finish_reason")=="length":
+                raise ModelError("generation reached token limit; split migration unit")
+            content=choice["message"]["content"]
+        if not isinstance(content,str) or not content.strip(): raise ModelError("provider returned no text")
         return content,model
-    except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as exc:
-        raise ModelError("provider request failed or returned an invalid response") from exc
+    except httpx.TimeoutException as exc:
+        raise ModelError("model request timed out") from exc
+    except httpx.HTTPStatusError as exc:
+        raise ModelError(f"model provider HTTP {exc.response.status_code}") from exc
+    except httpx.HTTPError as exc:
+        raise ModelError("model transport failure") from exc
+    except (ValueError,KeyError,IndexError,TypeError,AttributeError) as exc:
+        raise ModelError("provider returned an invalid response envelope") from exc
 
 def proposal(files,entry,consent,query="",previous=None,counterexamples=None,provider=complete,prepared_context=None):
     if consent is not True: raise ValueError("explicit consent required to send source to configured model")

@@ -27,9 +27,13 @@ def work_once():
     except (ValueError,KeyError,ConfigurationError) as exc:
         log.warning("job %s rejected: %s",job["job_id"],type(exc).__name__)
         with bank_connection() as conn: jobs.fail(conn,job,"invalid request or provider configuration",False)
-    except (ModelError,psycopg.Error,PoolTimeout,TooManyRequests) as exc:
+    except ModelError as exc:
+        # Adapter messages are fixed diagnostics, not provider payloads or source.
+        log.warning("job %s model failure: %s",job["job_id"],str(exc))
+        with bank_connection() as conn: jobs.fail(conn,job,str(exc),True)
+    except (psycopg.Error,PoolTimeout,TooManyRequests) as exc:
         log.warning("job %s transient failure: %s",job["job_id"],type(exc).__name__)
-        with bank_connection() as conn: jobs.fail(conn,job,"model or database failure",True)
+        with bank_connection() as conn: jobs.fail(conn,job,"database or connection pool failure",True)
     return True
 
 def main():

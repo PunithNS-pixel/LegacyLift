@@ -41,6 +41,8 @@ services:
       PGUSER: legacylift_app
       PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
       LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-8192}
+      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-4096}
       LLM_PROVIDER: ${LLM_PROVIDER:-https}
       LLM_CHAT_URL: ${LLM_CHAT_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
@@ -67,6 +69,8 @@ services:
       PGUSER: legacylift_app
       PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
       LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-8192}
+      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-4096}
       LLM_PROVIDER: ${LLM_PROVIDER:-https}
       LLM_CHAT_URL: ${LLM_CHAT_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}

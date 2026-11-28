@@ -10,7 +10,7 @@ async def lifespan(app):
     try: yield
     finally: close_pool()
 
-app=FastAPI(title='LegacyLift Modernization',version='0.8.0',lifespan=lifespan)
+app=FastAPI(title='LegacyLift Modernization',version='0.8.1',lifespan=lifespan)
 class Sources(BaseModel):
     files:dict[str,str]
 class ContextRequest(Sources):
@@ -20,7 +20,7 @@ class InterestRequest(BaseModel):
     balance_paise:int=Field(strict=True,ge=0,le=999999999999)
 
 @app.get('/health')
-def health(): return {'status':'ok','version':'0.8.0'}
+def health(): return {'status':'ok','version':'0.8.1'}
 
 @app.post('/api/analyze')
 def analyze_repository(req:Sources):
