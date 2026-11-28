@@ -1,0 +1,1 @@
+{"entry":"main.cbl","files":{"main.cbl":"PROGRAM-ID. BANK-MAIN.\nCALL \"INTEREST-CALC\".\nCOPY ACCOUNT.","interest.cbl":"PROGRAM-ID. INTEREST-CALC.\nCOPY ACCOUNT.","account.cpy":"01 BALANCE-PAISE PIC 9(12).","reports.cbl":"PROGRAM-ID. REPORTS."}}
