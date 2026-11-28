@@ -50,6 +50,8 @@ def provision_app(conn, name, password):
         conn.execute(sql.SQL("GRANT UPDATE (balance_paise) ON bank.accounts TO {}").format(role))
         conn.execute(sql.SQL("GRANT SELECT, INSERT ON bank.events, bank.ledger TO {}").format(role))
         conn.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA bank TO {}").format(role))
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA ll_modern TO {}").format(role))
+        conn.execute(sql.SQL("GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ll_modern TO {}").format(role))
 
 def seed_demo(conn):
     # Deliberately separate from live migration. Never overwrite existing accounts.

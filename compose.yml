@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: legacylift
       POSTGRES_USER: legacylift_owner
@@ -40,6 +40,7 @@ services:
       PGDATABASE: legacylift
       PGUSER: legacylift_app
       PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-https}
       LLM_CHAT_URL: ${LLM_CHAT_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}

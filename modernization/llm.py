@@ -60,9 +60,9 @@ def complete(messages):
     except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as exc:
         raise ModelError("provider request failed or returned an invalid response") from exc
 
-def proposal(files,entry,consent,query="",previous=None,counterexamples=None,provider=complete):
+def proposal(files,entry,consent,query="",previous=None,counterexamples=None,provider=complete,prepared_context=None):
     if consent is not True: raise ValueError("explicit consent required to send source to configured model")
-    context=retrieve(files,entry,query,budget=60000)
+    context=prepared_context if prepared_context is not None else retrieve(files,entry,query,budget=60000)
     if context["unresolved"]: raise ValueError("unresolved dependencies must be reviewed before generating a proposal")
     manifest={p:sha(source) for p,source in context["files"].items()}
     data={"task":"repair" if previous is not None else "translate","entry":entry,
