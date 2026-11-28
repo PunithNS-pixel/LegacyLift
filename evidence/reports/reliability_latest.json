@@ -1,8 +1,8 @@
 {
     "project": "LegacyLift",
     "module": "D - Reliability and Performance",
-    "verification_id": "96cf2bb4-8f2f-450c-b98a-c3f06c07f595",
-    "generated_at": "2026-11-28T06:45:12.548997+00:00",
+    "verification_id": "7c535ab0-d74b-43ec-a997-826234d57c17",
+    "generated_at": "2026-11-28T08:40:42.801477+00:00",
     "target": "Isolated assurance banking benchmark",
     "thresholds": {
         "maximum_error_rate_percent": 1.0,
@@ -81,71 +81,71 @@
     "optimized_performance": [
         {
             "users": 10,
-            "requests": 542,
+            "requests": 562,
             "failures": 0,
             "error_rate_percent": 0.0,
-            "average_latency_ms": 40.162938450184036,
-            "p95_latency_ms": 76.0,
-            "p99_latency_ms": 94.0,
-            "requests_per_second": 9.258401851692778,
+            "average_latency_ms": 22.23876172779439,
+            "p95_latency_ms": 39.0,
+            "p99_latency_ms": 45.0,
+            "requests_per_second": 9.607444359533991,
             "checks": {
                 "requests_executed": true,
                 "error_rate_target_met": true,
                 "latency_target_met": true
             },
             "status": "PASS",
-            "evidence_sha256": "ea9daec6bb7638588880a53205fcd45e5eed9fa3c7c63487e4b24338846cb461"
+            "evidence_sha256": "bc35ada58af2c01f3af2e44bd3b90911654f7a9f1b2d1c7b2f4ef672a4877b7b"
         },
         {
             "users": 50,
-            "requests": 2646,
+            "requests": 2745,
             "failures": 0,
             "error_rate_percent": 0.0,
-            "average_latency_ms": 35.17950655895133,
-            "p95_latency_ms": 73.0,
-            "p99_latency_ms": 120.0,
-            "requests_per_second": 44.520598942994205,
+            "average_latency_ms": 19.35090732970312,
+            "p95_latency_ms": 37.0,
+            "p99_latency_ms": 49.0,
+            "requests_per_second": 46.22400786839153,
             "checks": {
                 "requests_executed": true,
                 "error_rate_target_met": true,
                 "latency_target_met": true
             },
             "status": "PASS",
-            "evidence_sha256": "a6f9c338aad3d9e410b9f6282f2500e86bd51a50209a9c958e2834fa69fa2760"
+            "evidence_sha256": "39f781e9fd084056c2d91f2f1a259eb703947c648eddb58c5836fb9c5cf25b9b"
         },
         {
             "users": 100,
-            "requests": 5334,
+            "requests": 5438,
             "failures": 0,
             "error_rate_percent": 0.0,
-            "average_latency_ms": 41.04566310891806,
-            "p95_latency_ms": 110.0,
-            "p99_latency_ms": 180.0,
-            "requests_per_second": 89.76984650296778,
+            "average_latency_ms": 19.933561400502104,
+            "p95_latency_ms": 41.0,
+            "p99_latency_ms": 74.0,
+            "requests_per_second": 91.63819581824927,
             "checks": {
                 "requests_executed": true,
                 "error_rate_target_met": true,
                 "latency_target_met": true
             },
             "status": "PASS",
-            "evidence_sha256": "9227be02aeeb0a6bee91e18643064a62cd6669ea816fd62a715bcb35246a5f5a"
+            "evidence_sha256": "fdfbb418b1e562141d296b53c4d277e08e5a6c9a9a0933a9d4ecc1c1a85dfb22"
         },
         {
             "users": 500,
-            "requests": 15922,
+            "requests": 25552,
             "failures": 0,
             "error_rate_percent": 0.0,
-            "average_latency_ms": 2484.1849671177724,
-            "p95_latency_ms": 3800.0,
-            "p99_latency_ms": 4400.0,
-            "requests_per_second": 131.4102227556455,
+            "average_latency_ms": 1175.7605067956736,
+            "p95_latency_ms": 1800.0,
+            "p99_latency_ms": 2500.0,
+            "requests_per_second": 211.61643687001657,
             "checks": {
                 "requests_executed": true,
                 "error_rate_target_met": true,
-                "latency_target_met": false
+                "latency_target_met": true
             },
-            "status": "FAIL",
-            "evidence_sha256": "042470bf62236961a62e0b792d7988692e840c3026601f6141137dbb3ed5f303"
+            "status": "PASS",
+            "evidence_sha256": "fc3a28bfa7f9532e29be8286aab24ea7f5f732e2bc2d46ad90297c0a5213591d"
         }
     ],
     "performance_comparison": [
@@ -154,44 +154,44 @@
             "before_failures": 0,
             "after_failures": 0,
             "before_p95_ms": 450.0,
-            "after_p95_ms": 76.0,
-            "p95_reduction_percent": 83.11,
+            "after_p95_ms": 39.0,
+            "p95_reduction_percent": 91.33,
             "before_rps": 8.112292609532398,
-            "after_rps": 9.258401851692778,
-            "throughput_improvement_percent": 14.13
+            "after_rps": 9.607444359533991,
+            "throughput_improvement_percent": 18.43
         },
         {
             "users": 50,
             "before_failures": 8,
             "after_failures": 0,
             "before_p95_ms": 9900.0,
-            "after_p95_ms": 73.0,
-            "p95_reduction_percent": 99.26,
+            "after_p95_ms": 37.0,
+            "p95_reduction_percent": 99.63,
             "before_rps": 14.506129221892802,
-            "after_rps": 44.520598942994205,
-            "throughput_improvement_percent": 206.91
+            "after_rps": 46.22400786839153,
+            "throughput_improvement_percent": 218.65
         },
         {
             "users": 100,
             "before_failures": 135,
             "after_failures": 0,
             "before_p95_ms": 14000.0,
-            "after_p95_ms": 110.0,
-            "p95_reduction_percent": 99.21,
+            "after_p95_ms": 41.0,
+            "p95_reduction_percent": 99.71,
             "before_rps": 14.647642620522706,
-            "after_rps": 89.76984650296778,
-            "throughput_improvement_percent": 512.86
+            "after_rps": 91.63819581824927,
+            "throughput_improvement_percent": 525.62
         },
         {
             "users": 500,
             "before_failures": 324,
             "after_failures": 0,
             "before_p95_ms": 38000.0,
-            "after_p95_ms": 3800.0,
-            "p95_reduction_percent": 90.0,
+            "after_p95_ms": 1800.0,
+            "p95_reduction_percent": 95.26,
             "before_rps": 15.915795748005781,
-            "after_rps": 131.4102227556455,
-            "throughput_improvement_percent": 725.66
+            "after_rps": 211.61643687001657,
+            "throughput_improvement_percent": 1229.6
         }
     ],
     "operational_reliability": {
@@ -199,27 +199,27 @@
             {
                 "test": "test_concurrent_withdrawals",
                 "status": "PASS",
-                "duration_seconds": 1.191
+                "duration_seconds": 0.895
             },
             {
                 "test": "test_duplicate_transactions",
                 "status": "PASS",
-                "duration_seconds": 0.39
+                "duration_seconds": 0.3
             },
             {
                 "test": "test_atomic_rollback",
                 "status": "PASS",
-                "duration_seconds": 0.087
+                "duration_seconds": 0.067
             },
             {
                 "test": "test_database_unavailability",
                 "status": "PASS",
-                "duration_seconds": 5.257
+                "duration_seconds": 4.957
             },
             {
                 "test": "test_container_restart_recovery",
                 "status": "PASS",
-                "duration_seconds": 3.352
+                "duration_seconds": 1.313
             }
         ],
         "missing_tests": [],
@@ -232,17 +232,17 @@
             "LOAD002": 100000000
         },
         "closing_balances": {
-            "LOAD001": 99993400,
-            "LOAD002": 100006600
+            "LOAD001": 99999500,
+            "LOAD002": 100000500
         },
         "total_before": 200000000,
         "total_after": 200000000,
         "money_loss_paise": 0,
-        "committed_transactions": 9786,
-        "ledger_entries": 19572,
+        "committed_transactions": 29905,
+        "ledger_entries": 59810,
         "transaction_errors": [],
         "ledger_verification": {
-            "total_entries": 19572,
+            "total_entries": 59810,
             "checks": {
                 "valid_entries": true,
                 "unique_entries": true,
@@ -270,10 +270,10 @@
     },
     "summary": {
         "functional_reliability_passed": true,
-        "performance_targets_met": false,
+        "performance_targets_met": true,
         "zero_recorded_http_failures": true,
         "maximum_tested_users": 500,
-        "optimized_workloads_passed": 3
+        "optimized_workloads_passed": 4
     },
     "limitations": [
         "Benchmark uses synthetic banking accounts",
@@ -282,6 +282,6 @@
         "Production backend integration not verified",
         "Not a production deployment certification"
     ],
-    "status": "PARTIALLY_VERIFIED",
+    "status": "PASS",
     "production_ready": false
 }

@@ -11,7 +11,7 @@ class TrafficControlMiddleware:
         self.app = app
 
         self.max_concurrent = int(
-            os.getenv("ASSURANCE_MAX_CONCURRENT", "20")
+            os.getenv("ASSURANCE_MAX_CONCURRENT", "32")
         )
 
         self.queue_timeout = float(
@@ -96,3 +96,4 @@ class TrafficControlMiddleware:
         finally:
             self.active -= 1
             self.semaphore.release()
+

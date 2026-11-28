@@ -5,17 +5,17 @@
         "LOAD002": 100000000
     },
     "closing_balances": {
-        "LOAD001": 99993400,
-        "LOAD002": 100006600
+        "LOAD001": 99999500,
+        "LOAD002": 100000500
     },
     "total_before": 200000000,
     "total_after": 200000000,
     "money_loss_paise": 0,
-    "committed_transactions": 9786,
-    "ledger_entries": 19572,
+    "committed_transactions": 29905,
+    "ledger_entries": 59810,
     "transaction_errors": [],
     "ledger_verification": {
-        "total_entries": 19572,
+        "total_entries": 59810,
         "checks": {
             "valid_entries": true,
             "unique_entries": true,

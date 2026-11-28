@@ -319,5 +319,32 @@ def generate_report():
     return report
 
 
+
+
+def refresh_reliability_checksum():
+    from pathlib import Path
+    import hashlib
+
+    root = Path(__file__).resolve().parents[2]
+    reports = root / "evidence" / "reports"
+
+    report = reports / "reliability_latest.json"
+    checksum = reports / "reliability_latest.sha256"
+
+    if not report.is_file():
+        raise RuntimeError("Reliability report missing")
+
+    digest = hashlib.sha256(
+        report.read_bytes()
+    ).hexdigest()
+
+    checksum.write_text(
+        digest + "\n",
+        encoding="ascii"
+    )
+
+    print("Evidence SHA-256:", digest)
+
 if __name__ == "__main__":
     generate_report()
+
