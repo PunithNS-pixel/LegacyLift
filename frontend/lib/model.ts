@@ -1,14 +1,14 @@
 export const pages = [
 {id:"home",title:"Overview",heading:"Migration overview",desc:"See your project context, available evidence and outstanding risks in one place."},
-{id:"workspace",title:"Project Workspace",heading:"Project workspace",desc:"Bring your legacy source files and evidence together, ready for inspection."},
-{id:"xray",title:"Legacy X-Ray",heading:"Explore legacy dependencies",desc:"Explore detected CALL and COPY dependencies and inspect the code behind each relationship."},
-{id:"studio",title:"Modernization Studio",heading:"Source and target comparison",desc:"Inspect legacy and proposed target code side by side, before drawing conclusions about equivalence."},
-{id:"twin",title:"Digital Code Twin",heading:"Behavioral comparison",desc:"Review imported execution evidence and compare legacy and modern outputs for the same checks."},
+{id:"workspace",title:"Project Workspace",heading:"Project workspace",desc:"Connect a public GitHub repository or upload COBOL source and launch the automated pipeline."},
+{id:"xray",title:"Legacy X-Ray",heading:"Explore legacy dependencies",desc:"Explore the actual backend dependency graph, unresolved references and source files."},
+{id:"studio",title:"Modernization Studio",heading:"Source and target comparison",desc:"Inspect the original source and AI-generated candidate side by side."},
+{id:"twin",title:"Digital Code Twin",heading:"Behavioral comparison",desc:"Compare actual legacy and modern outputs for reported verification cases."},
 {id:"reconciliation",title:"Data Reconciliation",heading:"Record-level reconciliation",desc:"Inspect imported record-level comparisons and identify discrepancies that need investigation."},
-{id:"verification",title:"Formal Verification",heading:"Verification evidence",desc:"Review imported solver results, business-rule checks, assumptions and counterexamples."},
+{id:"verification",title:"Formal Verification",heading:"Verification evidence",desc:"Inspect source-bound solver results, counterexamples and repair revisions."},
 {id:"reliability",title:"Reliability Lab",heading:"Reliability evidence",desc:"Inspect imported load, concurrency and recovery evidence to understand reported reliability."},
 {id:"control",title:"Migration Control",heading:"Migration readiness",desc:"Review mandatory checks, unresolved findings and the current Migration Safety Gate status."},
-{id:"passport",title:"Migration Passport",heading:"Migration evidence export",desc:"Inspect and export the available migration evidence as a portable JSON record."}
+{id:"passport",title:"Migration Passport",heading:"Migration evidence export",desc:"Download real project evidence, per-partition passports and candidate code."}
 ] as const;
 export type Row={id:string;check:string;status:"pass"|"fail"|"pending";legacy?:string;modern?:string;detail?:string};
 export type Evidence={section:string;rows:Row[];logs?:string[];samples?:{label:string;value:number}[];provenance:string};
