@@ -5,7 +5,7 @@ Workstream: feat/frontend. All files belong to frontend/ only.
 From repository root: cd frontend; npm install; npm run dev.
 Open http://localhost:3000. Run npm run typecheck and npm run build before integration.
 
-Ten routes: /, /workspace, /xray, /studio, /twin, /reconciliation, /verification, /reliability, /control, /passport.
+Entry flow: / → /onboarding → /login → /overview. Ten dashboard modules: /overview, /workspace, /xray, /studio, /twin, /reconciliation, /verification, /reliability, /control, /passport.
 
 ## Evidence and integration
 The shared TEAM.md specifies that v0.1 analysis/context are synchronous; future verification/report endpoints are not agreed. This UI does not invent endpoints or implement backend functionality. Import local source files and evidence via Workspace. Files and evidence are retained in browser sessionStorage, not transmitted. Do not use confidential source or real banking data. Monaco loads through its default loader and may require network access. Mock mode is off by default, resets on navigation, and is explicitly marked. For final demo leave it off.
@@ -18,3 +18,6 @@ Sections: twin, reconciliation, verification, reliability, control. Row statuses
 
 ## Acceptance checks
 Navigate all ten routes; upload source files; select source/target in Studio; inspect X-Ray nodes; import evidence; filter records; inspect raw details; export passport; confirm mock banner and disabled approval; check mobile navigation. Production integration and browser testing remain required.
+
+## Company assessment and demo access
+Assessment is stored in sessionStorage in this browser tab, including incomplete drafts. Login validates form shape only; it does not authenticate anyone. Use fictional credentials. Password and email are not persisted or transmitted. The browser-only entry flag is not a security boundary. Leaving demo removes the entry flag, not the local workspace or assessment. Overview counts local files/imported evidence only; recent activity is a current inventory snapshot, not a timestamped event log.
