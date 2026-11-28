@@ -1,0 +1,40 @@
+{
+    "project": "LegacyLift",
+    "schema_version": "1.0.0",
+    "decision_id": "3af0f75b-198f-49c0-8f61-88e9dad27ce8",
+    "evaluated_at": "2026-11-28T08:41:51.133713+00:00",
+    "passport_id": "f7e30513-72cd-4073-8ceb-4f723a383d36",
+    "verification_id": "921e2cbe-8d5d-49c5-a730-8847a79df5d4",
+    "decision": "BLOCKED",
+    "approved": false,
+    "checks": {
+        "passport_integrity": true,
+        "pipeline_integrity": true,
+        "reliability_integrity": true,
+        "passport_matches_pipeline": true,
+        "reliability_hash_matches": true,
+        "all_modules_present": true,
+        "all_modules_passed": true,
+        "functional_reliability_passed": true,
+        "performance_targets_met": true,
+        "production_integration_verified": false,
+        "source_provenance_verified": false
+    },
+    "blockers": [
+        {
+            "code": "PRODUCTION_INTEGRATION_PENDING",
+            "reason": "Production application integration not verified"
+        },
+        {
+            "code": "SOURCE_PROVENANCE_UNVERIFIED",
+            "reason": "Reliability evidence is not source-revision bound"
+        }
+    ],
+    "summary": {
+        "total_checks": 11,
+        "passed_checks": 9,
+        "failed_checks": 2,
+        "total_blockers": 2
+    },
+    "production_ready": false
+}

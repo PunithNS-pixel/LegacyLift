@@ -1,0 +1,101 @@
+{
+    "project": "LegacyLift",
+    "verification_id": "51888ac9-c30b-4c04-8dec-aac8a37c8ae0",
+    "timestamp": "2026-11-28T05:42:24.329586+00:00",
+    "source_integrity": {
+        "legacy_sha256": "57c2f5a5eb4e90ff4016187bd59aa1037051982fc3e8ed9ecb0c0a3b412af518",
+        "modern_sha256": "c49edc722b1e9632d77f1b46bfb1ee4f3601828e0c89df596251a1c5ea2240bc"
+    },
+    "environment": {
+        "python": "3.11.9",
+        "z3": "5.4.1",
+        "docker": "Docker version 29.9.2, build a82e528",
+        "legacy_image_id": "sha256:7232b2ca496bb3a13daeb9e7313a6373b73caf661215bd97f15f31df5696783d"
+    },
+    "differential": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "status": "PASS",
+        "results": [
+            {
+                "input": 0,
+                "legacy_output": 0,
+                "modern_output": 0,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 1,
+                "legacy_output": 0,
+                "modern_output": 0,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 5000,
+                "legacy_output": 150,
+                "modern_output": 150,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 9999,
+                "legacy_output": 299,
+                "modern_output": 299,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 10000,
+                "legacy_output": 500,
+                "modern_output": 500,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 10001,
+                "legacy_output": 500,
+                "modern_output": 500,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 20000,
+                "legacy_output": 1000,
+                "modern_output": 1000,
+                "difference": 0,
+                "status": "PASS"
+            },
+            {
+                "input": 10000000,
+                "legacy_output": 500000,
+                "modern_output": 500000,
+                "difference": 0,
+                "status": "PASS"
+            }
+        ]
+    },
+    "formal_verification": {
+        "model_type": "SOURCE_DERIVED",
+        "domain": {
+            "minimum": 0,
+            "maximum": 10000000
+        },
+        "legacy_expression": "If(balance >= 10000, (balance*5)/100, (balance*3)/100)",
+        "modern_expression": "If(10000 <= balance, (balance*5)/100, (balance*3)/100)",
+        "status": "UNSAT",
+        "message": "Equivalent within supported model and domain",
+        "formal_check_passed": true
+    },
+    "business_invariants": "NOT_RUN",
+    "reliability": "NOT_RUN",
+    "mutation_testing": "NOT_RUN",
+    "deployment_allowed": false,
+    "overall_status": "PARTIALLY_VERIFIED",
+    "reproduce": [
+        "python -m assurance.differential.engine",
+        "python -m assurance.formal_z3.solver",
+        "python -m assurance.report"
+    ]
+}

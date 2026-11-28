@@ -1,0 +1,31 @@
+mutation_id,category,description,status,detected,duration_seconds
+M001,ARITHMETIC,Addition instead of multiplication,KILLED,True,0.000103
+M002,ARITHMETIC,Wrong interest divisor,KILLED,True,9.6e-05
+M003,ARITHMETIC,Extra interest added,KILLED,True,7.5e-05
+M004,ARITHMETIC,Negative interest,KILLED,True,0.000149
+M005,ARITHMETIC,Incorrect rounding,KILLED,True,0.000251
+M006,BOUNDARY,Exclusive threshold,KILLED,True,8.8e-05
+M007,BOUNDARY,Threshold one unit too low,KILLED,True,6.9e-05
+M008,BOUNDARY,Threshold too high,KILLED,True,0.000132
+M009,BOUNDARY,Equality instead of range,KILLED,True,0.000132
+M010,BOUNDARY,Reversed threshold,KILLED,True,0.000102
+M011,POLICY,High rate changed to 7 percent,KILLED,True,7.2e-05
+M012,POLICY,Low rate changed to 2 percent,KILLED,True,5.6e-05
+M013,POLICY,Low rate used for premium accounts,KILLED,True,0.00025
+M014,POLICY,Premium rate applied to all accounts,KILLED,True,0.000128
+M015,POLICY,Interest incorrectly disabled,KILLED,True,0.000232
+M016,LEDGER,Double debit,KILLED,True,0.000275
+M017,LEDGER,Missing receiver credit,KILLED,True,0.000216
+M018,LEDGER,Incorrect debit ledger sign,KILLED,True,0.000256
+M019,LEDGER,Duplicate ledger entry ID,KILLED,True,0.000245
+M020,LEDGER,Incorrect credit ledger amount,KILLED,True,0.000174
+M021,IDEMPOTENCY,Duplicate transaction protection removed,KILLED,True,0.000333
+M022,IDEMPOTENCY,Duplicate transaction committed twice,KILLED,True,0.000235
+M023,IDEMPOTENCY,Missing committed transaction record,KILLED,True,0.000261
+M024,IDEMPOTENCY,Repeated deduction,KILLED,True,0.000221
+M025,IDEMPOTENCY,Incorrect committed amount,KILLED,True,0.000277
+M026,ATOMICITY,Partial debit during rollback,KILLED,True,0.000245
+M027,ATOMICITY,Partial credit during rollback,KILLED,True,0.000132
+M028,ATOMICITY,Full transfer incorrectly retained on rollback,KILLED,True,0.000194
+M029,ATOMICITY,False successful transaction status,KILLED,True,0.000157
+M030,ATOMICITY,Committed transfer missing credit,KILLED,True,0.000128
