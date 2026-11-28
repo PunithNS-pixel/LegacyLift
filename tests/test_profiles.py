@@ -61,3 +61,59 @@ def test_java_compiler_guided_retry(database):
         assert part["artifact"]["validation"]["status"]=="passed"
         assert part["artifact"]["compiler_attempts"][0]["validation"]["status"]=="failed"
         assert projects.view(conn,pid)["units"][0]["validation"]["status"]=="passed"
+
+def response(code):
+    return json.dumps({"python_code":code,"notes":[],"assumptions":[]}),"test"
+
+def test_python_compile_checks_context():
+    assert pp.python_validation("return 1")["status"]=="failed"
+    assert pp.python_validation("if True:\nprint(1)")["line"]==2
+    assert pp.python_validation("raise RuntimeError('never executed')")["status"]=="syntax_passed"
+
+def test_python_repair_and_targeted_retry(database):
+    import zipfile,io
+    with database() as conn:
+        f={"A.py":"print 'a'\n","B.py":"print 'b'\n"}
+        pid=projects.create(conn,f,"repair","upload",True,"python3")["project_id"]
+        def step(provider): pp.advance(conn,projects.row_for(conn,pid),provider)
+        bad="if True:\nprint('a')"
+        step(lambda _:response(bad))
+        rows=pp.rows(conn,pid)
+        assert rows[0]["status"]=="queued" and rows[0]["artifact"]["validation"]["line"]==2
+        def broken(messages):
+            data=json.loads(messages[1]["content"])
+            assert data["previous_candidate"]==bad
+            assert "line 2" in data["compiler_diagnostic"]
+            return response(bad)
+        step(broken);step(broken)
+        assert pp.rows(conn,pid)[0]["status"]=="failed"
+        step(lambda _:response("print('b')"))
+        step(lambda _:pytest.fail("no inference needed"))
+        good=pp.rows(conn,pid)[1]["artifact"]
+        view=projects.view(conn,pid)
+        assert view["generated"]==1 and view["units"][0]["state"]=="failed"
+        with pytest.raises(KeyError): pp.artifact(conn,pid,rows[0]["part_id"])
+        with zipfile.ZipFile(io.BytesIO(pp.bundle(conn,pid))) as z:
+            assert len([n for n in z.namelist() if n.endswith(".py")])==1
+        assert pp.retry_failed(conn,pid,rows[0]["part_id"])["requeued"]==1
+        assert pp.retry_failed(conn,pid)["requeued"]==0
+        assert pp.rows(conn,pid)[1]["artifact"]==good
+        def fixed(messages):
+            assert json.loads(messages[1]["content"])["previous_candidate"]==bad
+            return response("print('a')")
+        step(fixed)
+        assert projects.view(conn,pid)["generated"]==2
+        assert len(pp.rows(conn,pid)[0]["error_history"])==5
+        assert pp.rows(conn,pid)[1]["artifact"]==good
+
+def test_old_failure_without_artifact_retries_with_diagnostic(database):
+    with database() as conn:
+        pid=projects.create(conn,{"A.py":"print 'a'"},"old","upload",True,"python3")["project_id"]
+        part=pp.rows(conn,pid)[0]
+        conn.execute("UPDATE ll_modern.project_parts SET status='failed',attempts=3,error='generated Python candidate has invalid syntax' WHERE project_id=%s",(pid,))
+        assert pp.retry_failed(conn,pid)["requeued"]==1
+        def fix(messages):
+            assert "invalid syntax" in json.loads(messages[1]["content"])["previous_error"]
+            return response("print('a')")
+        pp.advance(conn,projects.row_for(conn,pid),fix)
+        assert projects.view(conn,pid)["generated"]==1

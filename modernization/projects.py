@@ -85,11 +85,11 @@ def view(conn,pid):
     runs=[reviews.overview(conn,rid) for rid in p["runs"].values()]
     units=[{**u,"run_id":r["run_id"]} for r in runs for u in r["units"]]
     if p["strategy"]=="candidate_parts":
-        units=[{"unit_id":x["part_id"],"run_id":"","files":[x["descriptor"]["path"]],"state":x["status"],
-            "review_status":"manual_review_required" if x["candidate_id"] and x["status"]=="generated" else "not_available",
+        units=[{"unit_id":x["part_id"],"run_id":"","files":[x["descriptor"]["path"]],"state":"failed" if x["status"]=="generated" and (x["validation"] or {}).get("status")=="failed" else x["status"],
+            "review_status":"manual_review_required" if x["candidate_id"] and x["status"]=="generated" and (x["validation"] or {}).get("status")!="failed" else "not_available",
             "revision":0,"proposal_id":x["part_id"] if x["candidate_id"] and x["status"]=="generated" else None,
             "reason":x["error"],"job_attempts":x["attempts"],"descriptor":x["descriptor"],
-            "validation":x["validation"],"review_history":[]}
+            "validation":x["validation"],"error_history":x["error_history"],"review_history":[]}
             for x in profile_parts.summaries(conn,pid)]
     counts={}
     for u in units:

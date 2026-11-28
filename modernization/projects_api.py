@@ -53,3 +53,6 @@ def part(pid:str,part_id:str): return call(profile_parts.artifact,pid,part_id)
 def bundle(pid:str):
     return Response(call(profile_parts.bundle,pid),media_type="application/zip",
         headers={"Content-Disposition":"attachment; filename=project-candidates.zip"})
+
+@router.post("/{pid}/retry-failed",status_code=202)
+def retry_failed(pid:str,part_id:str|None=None): return call(profile_parts.retry_failed,pid,part_id)

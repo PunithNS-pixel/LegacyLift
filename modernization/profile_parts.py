@@ -91,7 +91,19 @@ def compile_java(code,path,release):
                 "diagnostic":result.stderr.replace(tmp,"<temporary>")[:1500]}
         except (OSError,subprocess.TimeoutExpired): return {"status":"not_run","reason":"compiler unavailable or timed out"}
 
-def generate(files,d,profile,provider=complete,previous=None):
+def python_validation(code):
+    # Compile without executing: catches contextual syntax errors (e.g. return outside function)
+    # that ast.parse alone accepts. No imports, subprocesses or model code execution.
+    try:
+        compile(code,"<candidate>","exec",dont_inherit=True)
+        return {"status":"syntax_passed","scope":"Python compile-only syntax check"}
+    except SyntaxError as exc:
+        return {"status":"failed","kind":"python_syntax","line":exc.lineno,"column":exc.offset,
+                "diagnostic":f"{exc.msg} (line {exc.lineno}, column {exc.offset})"[:1200]}
+    except (ValueError,RecursionError,OverflowError):
+        return {"status":"failed","kind":"python_syntax","diagnostic":"Invalid or excessively complex Python syntax"}
+
+def generate(files,d,profile,provider=complete,previous=None,previous_error=None):
     _,target,ext=profile_config(profile)
     source=files[d["path"]]
     fragment=source[d["start"]:d["end"]]
@@ -103,9 +115,22 @@ def generate(files,d,profile,provider=complete,previous=None):
         "Never execute code or use external tools.")
     payload={"path":d["path"],"target":target,"whole_file":d["whole_file"],"start_line":d["start_line"],"end_line":d["end_line"],"source":fragment}
     if previous is not None:
-        payload["previous_candidate"]=previous["code"][:6500]
-        payload["compiler_diagnostic"]=previous["validation"].get("diagnostic","")[:1200]
-        instruction+=" Correct the previous compiler error while preserving the source behavior; do not invent dependencies."
+        code_before=previous["code"]
+        diagnostic=previous["validation"]
+        if len(code_before)<=6500:
+            payload["previous_candidate"]=code_before
+        else:
+            lines=code_before.splitlines()
+            line=max(0,(diagnostic.get("line") or 1)-1)
+            excerpt="\n".join(lines[max(0,line-15):line+16])[:3000]
+            payload["previous_candidate_excerpt"]=excerpt
+            payload["previous_candidate_is_excerpt"]=True
+        payload["compiler_diagnostic"]=diagnostic.get("diagnostic","")[:1200]
+        instruction+=" Correct the previous validation error. Return a COMPLETE replacement for this source span, not a patch. Preserve behavior and do not invent dependencies."
+    elif previous_error:
+        payload["previous_error"]=previous_error[:300]
+        instruction+=" The previous attempt failed. Avoid repeating the reported problem. Return complete valid target source, without markdown fences."
+    instruction+=" For Python, ensure every block has a body, balanced delimiters, valid indentation, and return statements are inside functions. Do not omit business rules just to make syntax pass."
     text=json.dumps(payload,ensure_ascii=False,separators=(",",":"))
     output,model=provider([{"role":"system","content":instruction},{"role":"user","content":text}])
     try: result=json.loads(output)
@@ -116,8 +141,7 @@ def generate(files,d,profile,provider=complete,previous=None):
     if any(not isinstance(result[k],list) or len(result[k])>50 or any(not isinstance(v,str) or len(v)>1000 for v in result[k]) for k in ("notes","assumptions")): raise ModelError("invalid candidate metadata")
     validation={"status":"not_run","reason":"partial source; assembly and behavior not verified"}
     if ext==".py":
-        try: ast.parse(code);validation={"status":"syntax_passed","scope":"Python AST only"}
-        except (SyntaxError,ValueError,RecursionError): raise ModelError("generated Python candidate has invalid syntax")
+        validation=python_validation(code)
     elif d["whole_file"] and profile.startswith("java"):
         release=int(profile[4:])
         validation=compile_java(code,d["path"],release)
@@ -135,7 +159,7 @@ def add_parts(conn,pid,descriptors):
 
 def summaries(conn,pid):
     return conn.execute("""SELECT project_id,part_id,descriptor,status,attempts,error,
-        artifact->'validation' AS validation,artifact->>'candidate_id' AS candidate_id
+        artifact->'validation' AS validation,artifact->>'candidate_id' AS candidate_id,error_history
         FROM ll_modern.project_parts WHERE project_id=%s ORDER BY descriptor->>'path',(descriptor->>'start')::integer""",(pid,)).fetchall()
 
 def rows(conn,pid):
@@ -149,24 +173,47 @@ def advance(conn,p,provider=complete):
         n=part["attempts"]+1
         try:
             previous=part["artifact"] if part["artifact"] and part["artifact"]["validation"]["status"]=="failed" else None
-            artifact=generate(p["files"],part["descriptor"],p["profile"],provider,previous)
+            artifact=generate(p["files"],part["descriptor"],p["profile"],provider,previous,part["error"])
             compiler_failed=artifact["validation"]["status"]=="failed"
             if previous:
                 artifact["compiler_attempts"]=[*previous.get("compiler_attempts",[]),
                     {"candidate_id":previous["candidate_id"],"evidence":previous["evidence"],"validation":previous["validation"]}]
-            retry=compiler_failed and n<3 and len(artifact["code"])<=6500
-            state="queued" if retry else "generated"
-            error="Java compile failed; correcting candidate" if retry else "Java compile failed; review dependencies and diagnostics" if compiler_failed else None
-            conn.execute("UPDATE ll_modern.project_parts SET status=%s,artifact=%s,attempts=%s,error=%s WHERE project_id=%s AND part_id=%s",(state,Jsonb(artifact),n,error,pid,part["part_id"]))
+            retry=compiler_failed and n<3
+            state="queued" if retry else "failed" if compiler_failed else "generated"
+            error=artifact["validation"].get("diagnostic","Validation failed")[:300] if compiler_failed else None
+            event={"attempt":n,"status":state,"candidate_id":artifact["candidate_id"],"validation":artifact["validation"]}
+            conn.execute("UPDATE ll_modern.project_parts SET status=%s,artifact=%s,attempts=%s,error=%s,error_history=error_history||%s WHERE project_id=%s AND part_id=%s",(state,Jsonb(artifact),n,error,Jsonb([event]),pid,part["part_id"]))
         except (ModelError,ConfigurationError,ValueError) as exc:
-            conn.execute("UPDATE ll_modern.project_parts SET status=%s,attempts=%s,error=%s WHERE project_id=%s AND part_id=%s",
-                ("failed" if n>=3 or isinstance(exc,(ConfigurationError,ValueError)) else "queued",n,str(exc)[:300],pid,part["part_id"]))
+            state="failed" if n>=3 or isinstance(exc,(ConfigurationError,ValueError)) else "queued"
+            error=str(exc)[:300]
+            conn.execute("UPDATE ll_modern.project_parts SET status=%s,attempts=%s,error=%s,error_history=error_history||%s WHERE project_id=%s AND part_id=%s",
+                (state,n,error,Jsonb([{"attempt":n,"status":state,"error":error}]),pid,part["part_id"]))
         conn.execute("UPDATE ll_modern.projects SET status='active',attempts=0,error=NULL,updated_at=now() WHERE project_id=%s",(pid,))
     else:
-        conn.execute("UPDATE ll_modern.projects SET status='review_required',updated_at=now() WHERE project_id=%s",(pid,))
+        # Serialize the final state transition with a user requeue.
+        with conn.transaction():
+            conn.execute("SELECT project_id FROM ll_modern.projects WHERE project_id=%s FOR UPDATE",(pid,))
+            if not conn.execute("SELECT 1 FROM ll_modern.project_parts WHERE project_id=%s AND status='queued' LIMIT 1",(pid,)).fetchone():
+                conn.execute("UPDATE ll_modern.projects SET status='review_required',updated_at=now() WHERE project_id=%s",(pid,))
+
+def retry_failed(conn,pid,part_id=None):
+    """Requeue only terminal failures; queued/in-flight and successful parts are untouched."""
+    with conn.transaction():
+        p=conn.execute("SELECT strategy,status FROM ll_modern.projects WHERE project_id=%s FOR UPDATE",(pid,)).fetchone()
+        if not p: raise KeyError("project not found")
+        if p["strategy"]!="candidate_parts": raise ValueError("targeted retry is available for candidate-part projects")
+        # Includes legacy Java candidates incorrectly counted as generated despite failed compilation.
+        rows=conn.execute("""UPDATE ll_modern.project_parts SET status='queued',attempts=0,
+            error_history=error_history||jsonb_build_array(jsonb_build_object('event','manual_retry','previous_attempts',attempts,'previous_error',error))
+            WHERE project_id=%s AND (%s::text IS NULL OR part_id=%s)
+              AND (status='failed' OR (status='generated' AND artifact->'validation'->>'status'='failed'))
+            RETURNING part_id""",(pid,part_id,part_id)).fetchall()
+        if rows:
+            conn.execute("UPDATE ll_modern.projects SET status='active',attempts=0,error=NULL,updated_at=now() WHERE project_id=%s",(pid,))
+    return {"project_id":pid,"requeued":len(rows),"part_ids":[r["part_id"] for r in rows]}
 
 def artifact(conn,pid,part_id):
-    row=conn.execute("SELECT artifact FROM ll_modern.project_parts WHERE project_id=%s AND part_id=%s",(pid,part_id)).fetchone()
+    row=conn.execute("SELECT artifact FROM ll_modern.project_parts WHERE project_id=%s AND part_id=%s AND status='generated' AND artifact->'validation'->>'status' IS DISTINCT FROM 'failed'",(pid,part_id)).fetchone()
     if not row or not row["artifact"]: raise KeyError("candidate not generated")
     a=row["artifact"]
     if fingerprint(a["evidence"])!=a["candidate_id"] or sha(a["code"])!=a["evidence"]["code_sha256"]: raise ValueError("candidate provenance mismatch")
@@ -178,12 +225,12 @@ def bundle(conn,pid):
     manifest=[];buf=io.BytesIO()
     with zipfile.ZipFile(buf,"w",zipfile.ZIP_DEFLATED) as z:
         for p in parts:
-            item={"descriptor":p["descriptor"],"status":p["status"],"error":p["error"]}
-            if p["artifact"]:
+            item={"descriptor":p["descriptor"],"status":p["status"],"error":p["error"],"error_history":p["error_history"]}
+            if p["artifact"] and p["status"]=="generated" and p["artifact"]["validation"]["status"]!="failed":
                 a=artifact(conn,pid,p["part_id"])
                 path="candidates/"+p["part_id"]+a["extension"]
                 z.writestr(path,a["code"]);item.update(candidate_path=path,evidence=a["evidence"],validation=a["validation"])
-            if p["artifact"]: item["compiler_attempts"]=a.get("compiler_attempts",[])
+            if p["artifact"]: item["compiler_attempts"]=p["artifact"].get("compiler_attempts",[])
             manifest.append(item)
-        z.writestr("manifest.json",json.dumps({"project_id":pid,"parts":manifest,"deployment_allowed":False,"scope":"unlinked candidates, incomplete or unverified; do not execute"},indent=2))
+        z.writestr("manifest.json",json.dumps({"project_id":pid,"parts":manifest,"deployment_allowed":False,"scope":"Only non-rejected generated candidates included; may be incomplete and unverified. Do not execute."},indent=2))
     return buf.getvalue()
