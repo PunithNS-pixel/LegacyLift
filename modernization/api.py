@@ -10,7 +10,7 @@ async def lifespan(app):
     try: yield
     finally: close_pool()
 
-app=FastAPI(title='LegacyLift Modernization',version='0.9.0',lifespan=lifespan)
+app=FastAPI(title='LegacyLift Modernization',version='0.10.0',lifespan=lifespan)
 class Sources(BaseModel):
     files:dict[str,str]
 class ContextRequest(Sources):
@@ -20,7 +20,7 @@ class InterestRequest(BaseModel):
     balance_paise:int=Field(strict=True,ge=0,le=999999999999)
 
 @app.get('/health')
-def health(): return {'status':'ok','version':'0.9.0'}
+def health(): return {'status':'ok','version':'0.10.0'}
 
 @app.post('/api/analyze')
 def analyze_repository(req:Sources):
@@ -70,3 +70,14 @@ app.include_router(orchestration_router)
 
 from .reviews_api import router as reviews_router
 app.include_router(reviews_router)
+
+from .ingestion_api import router as ingestion_router
+app.include_router(ingestion_router)
+
+from .passport import build as build_passport
+from .semantic_api import call as db_call
+from modern_bank.api import auth as bank_auth
+from fastapi import Depends
+
+@app.get("/api/runs/{run_id}/passport",dependencies=[Depends(bank_auth)])
+def migration_passport(run_id:str): return db_call(build_passport,run_id)
