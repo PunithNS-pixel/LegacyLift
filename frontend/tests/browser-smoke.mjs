@@ -25,10 +25,10 @@ try {
   let body;
   if(path==="projects"&&route.request().method()==="POST"){
    assert.equal(route.request().postDataJSON().repository_url,"https://github.com/example/legacy");
-   assert.equal(route.request().postDataJSON().consent,true);created=true;body={project_id:pid,status:"queued"};
+   assert.equal(route.request().postDataJSON().consent,true);assert.equal(route.request().postDataJSON().scope,"preview");created=true;body={project_id:pid,status:"queued"};
   }else if(path==="projects")body=created?[{project_id:pid,label:"CI test project",origin:"GitHub",status:"queued"}]:[];
   else if(path==="projects/"+pid)body=result();
-  else if(path==="projects/"+pid+"/source")body={source:"IDENTIFICATION DIVISION."};
+  else if(path==="projects/"+pid+"/source")body={source:"IDENTIFICATION DIVISION.",routine_graph:{nodes:[{id:"MAIN",line:1},{id:"CHECK",line:2}],edges:[{source:"MAIN",target:"CHECK",kind:"PERFORM",line:1}],scope:"CI routine fixture"}};
   else if(path==="proposals/"+aid)body={python_code:"print(50000)",evidence:{model:"CI-test-double",python_sha256:"e".repeat(64)},status:"unverified"};
   else body={};
   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(body)});
@@ -47,8 +47,8 @@ try {
   await page.goto("http://localhost:3000/"+path);
   await page.getByRole("heading",{name:heading,exact:true}).waitFor();
   await page.getByRole("heading",{name:"CI test project"}).waitFor();
-  if(path==="xray"){await page.getByRole("group",{name:"Backend dependency graph"}).waitFor();await page.getByRole("button",{name:"interest.cbl",exact:true}).click();await page.getByText("IDENTIFICATION DIVISION.",{exact:true}).waitFor()}
-  if(path==="studio")await page.getByText("print(50000)",{exact:true}).waitFor();
+  if(path==="xray"){await page.getByRole("group",{name:"Backend dependency graph"}).waitFor();await page.getByRole("button",{name:"interest.cbl",exact:true}).click();await page.getByText("IDENTIFICATION DIVISION.",{exact:true}).waitFor();await page.getByRole("group",{name:"Routine dependency graph"}).waitFor()}
+  if(path==="studio"){await page.getByText("print(50000)",{exact:true}).waitFor();await page.getByRole("region",{name:"Line by line diff"}).waitFor();await page.getByRole("button",{name:"Side by side"}).click();await page.getByText("ORIGINAL SOURCE",{exact:true}).waitFor();await page.getByRole("button",{name:"Unified diff"}).click();await page.getByRole("checkbox",{name:"Changes only"}).check();}
   if(path==="twin")await page.getByRole("cell",{name:"50000",exact:true}).first().waitFor();
   if(path==="passport")await page.getByRole("button",{name:"Candidate ZIP"}).waitFor();
  }

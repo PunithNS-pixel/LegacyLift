@@ -54,7 +54,7 @@ def create(conn,files,label,origin,consent,profile="cobol-python",scope="full"):
         total_parts=len(descriptors)
         if scope=="preview":
             # Prefer a complete small source file, otherwise the shortest available span.
-            descriptors=[min(descriptors,key=lambda d:(not d["whole_file"],d["end"]-d["start"],d["path"],d["start"]))]
+            descriptors=[min(descriptors,key=lambda d:(not d["whole_file"],d["start"]!=0,d["end"]-d["start"],d["path"],d["start"]))]
         assessment={"files":len(files),"lines":graph["total_lines"],"units":len(descriptors),
             "partitions":[],"blocked_components":[],"source_manifest":{p:sha(s) for p,s in files.items()},
             "limitations":["Source spans are not linked or independently verified."]}
@@ -69,7 +69,8 @@ def create(conn,files,label,origin,consent,profile="cobol-python",scope="full"):
 
 def retry(conn,pid,scope=None):
     p=row_for(conn,pid)
-    return create(conn,p["files"],p["label"]+" (new attempt)",p["origin"],True,p["profile"],scope or p["assessment"].get("scope","full"))
+    selected=scope or p["assessment"].get("scope","full")
+    return create(conn,p["files"],p["label"]+(" (quick preview)" if selected=="preview" else " (new attempt)"),p["origin"],True,p["profile"],selected)
 
 def row_for(conn,pid):
     row=conn.execute("SELECT * FROM ll_modern.projects WHERE project_id=%s",(pid,)).fetchone()

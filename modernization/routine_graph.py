@@ -27,5 +27,6 @@ def discover(path,source):
     for a,b,n in refs:
         if a in known and b in known and (a,b) not in seen:
             edges.append({"source":a,"target":b,"kind":"PERFORM","line":n});seen.add((a,b))
-    return {"nodes":nodes[:500],"edges":[e for e in edges if e["source"] in {n["id"] for n in nodes[:500]} and e["target"] in {n["id"] for n in nodes[:500]}][:2000],
+    visible={n["id"] for n in nodes[:500]}
+    return {"nodes":nodes[:500],"edges":[e for e in edges if e["source"] in visible and e["target"] in visible][:2000],
             "scope":"Heuristic direct PERFORM references to discovered paragraphs; not a complete control-flow graph."}
