@@ -25,7 +25,7 @@ try {
   let body;
   if(path==="projects"&&route.request().method()==="POST"){
    assert.equal(route.request().postDataJSON().repository_url,"https://github.com/example/legacy");
-   assert.equal(route.request().postDataJSON().consent,true);assert.equal(route.request().postDataJSON().scope,"preview");created=true;body={project_id:pid,status:"queued"};
+   assert.equal(route.request().postDataJSON().consent,true);assert.equal(route.request().postDataJSON().scope,"full");created=true;body={project_id:pid,status:"queued"};
   }else if(path==="projects")body=created?[{project_id:pid,label:"CI test project",origin:"GitHub",status:"queued"}]:[];
   else if(path==="projects/"+pid){
     body=result();
@@ -59,8 +59,8 @@ try {
  }
  retryScenario=true;
  await page.goto("http://localhost:3000/workspace");
- await page.getByRole("button",{name:"Regenerate section",exact:true}).click();
- await page.getByText("1 failed section(s) queued. Successful candidates preserved.",{exact:true}).waitFor();
+ await page.getByRole("button",{name:"Regenerate file",exact:true}).click();
+ await page.getByText("1 failed file(s) queued. Successful candidates preserved.",{exact:true}).waitFor();
  assert.equal(retried,true);
  assert.deepEqual(errors,[]);
  console.log("Browser regression passed: queued transition, X-Ray, candidate output and all 10 sidebar routes (mocked API transport).");

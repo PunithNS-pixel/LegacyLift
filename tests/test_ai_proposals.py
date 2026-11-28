@@ -106,3 +106,11 @@ def test_local_limits(monkeypatch):
     monkeypatch.setenv("LLM_NUM_CTX","4096")
     monkeypatch.setenv("LLM_NUM_PREDICT","4096")
     with pytest.raises(ConfigurationError): local_limits()
+
+def test_whole_file_budget():
+    from modernization.llm import whole_file_limits,ConfigurationError
+    assert whole_file_limits([{"content":"x"*1000}],8192,4096)==(8192,4096)
+    ctx,out=whole_file_limits([{"content":"x"*9000}],8192,4096)
+    assert ctx>=9000+8192+1024 and out==8192 and ctx<=32768
+    with pytest.raises(ConfigurationError,match="No file was split"):
+        whole_file_limits([{"content":"x"*40000}],8192,4096)

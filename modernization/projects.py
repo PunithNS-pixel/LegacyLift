@@ -44,7 +44,7 @@ def create(conn,files,label,origin,consent,profile="cobol-python",scope="full"):
     cobol=profile.startswith("cobol")
     graph=analyze(files) if cobol else profile_parts.inventory(files,profile)
     # Keep the existing independently verified lane for small COBOL repositories.
-    # Large closure or alternative target uses explicitly unlinked candidate parts.
+    # Larger repositories or alternative targets use complete, unlinked candidate files.
     strategy="verified_units" if scope=="full" and profile=="cobol-python" and sum(map(len,files.values()))<=profile_parts.PART_CHARS else "candidate_parts"
     descriptors=[]
     if strategy=="verified_units":
@@ -53,12 +53,13 @@ def create(conn,files,label,origin,consent,profile="cobol-python",scope="full"):
         descriptors=profile_parts.describe(files,profile)
         total_parts=len(descriptors)
         if scope=="preview":
-            # Prefer a complete small source file, otherwise the shortest available span.
-            descriptors=[min(descriptors,key=lambda d:(not d["whole_file"],d["start"]!=0,d["end"]-d["start"],d["path"],d["start"]))]
+            # Preview selects one complete file; it never selects a source fragment.
+            descriptors=[min(descriptors,key=lambda d:(d["end"],d["path"]))]
         assessment={"files":len(files),"lines":graph["total_lines"],"units":len(descriptors),
             "partitions":[],"blocked_components":[],"source_manifest":{p:sha(s) for p,s in files.items()},
-            "limitations":["Source spans are not linked or independently verified."]}
+            "limitations":["Complete candidate files are not linked or independently verified."]}
     assessment["scope"]=scope
+    assessment["generation_granularity"]="whole_file"
     if strategy=="candidate_parts": assessment["total_available_parts"]=total_parts
     pid=uuid.uuid4().hex
     with conn.transaction():
@@ -96,6 +97,7 @@ def view(conn,pid):
         k=u["review_status"]; counts[k]=counts.get(k,0)+1
     a=p["assessment"]
     return {"project_id":pid,"label":p["label"],"origin":p["origin"],"status":p["status"],"error":p["error"],
+        "legacy_split_plan":p["strategy"]=="candidate_parts" and any(u["descriptor"].get("whole_file") is not True for u in units),
         "profile":p["profile"],"strategy":p["strategy"],"target":profile_parts.profile_config(p["profile"])[1],"assessment":a,"runs":[{"run_id":r["run_id"],"status":r["status"],"review_counts":r["review_counts"]} for r in runs],
         "units":units,"review_counts":counts,"generated":sum(u["state"]=="generated" for u in units),
         "graph":p["graph"],"deployment_allowed":False,

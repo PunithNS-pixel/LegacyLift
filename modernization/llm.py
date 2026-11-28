@@ -56,12 +56,23 @@ def local_limits():
         raise ConfigurationError("invalid local context/output budget; reserve at least 1024 prompt tokens")
     return context,output
 
-def complete(messages):
+def whole_file_limits(messages,context,output):
+    # Conservative byte-based sizing, not an exact tokenizer. Reserve room for
+    # chat-template and schema overhead. Never truncate the input ourselves.
+    size=sum(len(m["content"].encode("utf-8")) for m in messages)
+    if size>6000: output=max(output,8192)
+    required=size+output+1024
+    if required>32768:
+        raise ConfigurationError("Complete file and repair context exceed the local 32768-token budget estimate; use a higher-capacity model or smaller source file. No file was split.")
+    return max(context,((required+4095)//4096)*4096),output
+
+def complete(messages,*,whole_file=False):
     url,model,headers,local=provider_config()
     headers["Content-Type"]="application/json"
     body={"model":model,"messages":messages,"temperature":0}
     if local:
         context,output=local_limits()
+        if whole_file: context,output=whole_file_limits(messages,context,output)
         # URL has already been exactly allowlisted; no user-controlled redirect.
         url=url.removesuffix("/v1/chat/completions")+"/api/chat"
         body={"model":model,"messages":messages,"stream":False,"format":PROPOSAL_SCHEMA,
@@ -78,14 +89,14 @@ def complete(messages):
         payload=json.loads(b"".join(chunks))
         if local:
             if payload.get("done_reason")=="length":
-                raise ModelError("generation reached token limit; increase output budget or split migration unit")
+                raise ModelError("generation reached token limit; increase model capacity or use a smaller source file")
             if payload.get("done") is not True or payload.get("done_reason")!="stop":
                 raise ModelError("local generation did not finish normally")
             content=payload["message"]["content"]
         else:
             choice=payload["choices"][0]
             if choice.get("finish_reason")=="length":
-                raise ModelError("generation reached token limit; split migration unit")
+                raise ModelError("generation reached token limit; increase model capacity or use a smaller source file")
             content=choice["message"]["content"]
         if not isinstance(content,str) or not content.strip(): raise ModelError("provider returned no text")
         return content,model

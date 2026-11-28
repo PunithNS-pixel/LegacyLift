@@ -4,13 +4,13 @@ import pytest
 from modernization import profile_parts as pp,projects
 from tests.test_postgres_bank import database
 
-def test_span_coverage():
+def test_whole_file_coverage():
     s="       IDENTIFICATION DIVISION.\n"+"       DISPLAY 'A'.\n"*1000
     files={"large.cbl":s}
     d=pp.describe(files,"cobol-python")
-    assert len(d)>1 and "".join(s[x["start"]:x["end"]] for x in d)==s
-    assert all(x["end"]-x["start"]<=pp.PART_CHARS for x in d)
-    assert not any(x["whole_file"] for x in d)
+    assert len(d)==1 and d[0]["whole_file"]
+    assert d[0]["start"]==0 and d[0]["end"]==len(s)
+    assert d[0]["fragment_sha256"]==d[0]["source_sha256"]
 def test_java_profile_and_compiler():
     f={"Hello.java":"public class Hello { public static String message(){return \"hello\";} }"}
     d=pp.describe(f,"java17")[0]
@@ -129,3 +129,37 @@ def test_legacy_invalid_java_hidden_and_retryable(database):
         view=projects.view(conn,pid)
         assert view["generated"]==0 and view["units"][0]["proposal_id"] is None
         assert pp.retry_failed(conn,pid)["requeued"]==1
+
+def test_large_file_sent_entirely_and_repair_receives_entire_file():
+    source="IDENTIFICATION DIVISION.\n"+"DISPLAY 'x'.\n"*800+"STOP RUN.\n"
+    files={"large.cbl":source}
+    d=pp.describe(files,"cobol-python")[0]
+    def broken(messages):
+        payload=json.loads(messages[1]["content"])
+        assert payload["source"]==source and payload["whole_file"]
+        return response("if True:\nprint(1)")
+    bad=pp.generate(files,d,"cobol-python",broken)
+    assert bad["validation"]["status"]=="failed"
+    def fixed(messages):
+        payload=json.loads(messages[1]["content"])
+        assert payload["source"]==source and payload["previous_candidate"]==bad["code"]
+        return response("print(1)")
+    assert pp.generate(files,d,"cobol-python",fixed,bad)["validation"]["status"]=="syntax_passed"
+    with pytest.raises(ValueError,match="split-file"):
+        pp.generate(files,{**d,"whole_file":False,"end":6500},"cobol-python",lambda _:pytest.fail("must not call model"))
+
+def test_old_split_plan_stops_and_restarts_as_full_files(database):
+    from psycopg.types.json import Jsonb
+    with database() as conn:
+        files={"A.cbl":"PROGRAM-ID. A.\n"+"DISPLAY 'x'.\n"*800,"B.cbl":"PROGRAM-ID. B."}
+        pid=projects.create(conn,files,"old","upload",True)["project_id"]
+        d=pp.rows(conn,pid)[0]["descriptor"]
+        conn.execute("UPDATE ll_modern.project_parts SET descriptor=%s WHERE project_id=%s AND part_id=%s",(Jsonb({**d,"whole_file":False,"end":6500}),pid,d["part_id"]))
+        assert projects.view(conn,pid)["legacy_split_plan"]
+        pp.advance(conn,projects.row_for(conn,pid),lambda _:pytest.fail("must not call model"))
+        assert projects.view(conn,pid)["status"]=="failed"
+        with pytest.raises(ValueError,match="split-file"): pp.retry_failed(conn,pid)
+        new=projects.retry(conn,pid,"full")["project_id"]
+        v=projects.view(conn,new)
+        assert not v["legacy_split_plan"] and v["assessment"]["units"]==2
+        assert all(u["descriptor"]["whole_file"] for u in v["units"])
