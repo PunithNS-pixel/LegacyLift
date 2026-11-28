@@ -14,7 +14,7 @@ MAX_ENTRIES=10000
 MAX_FILES=5000
 SUFFIXES={".cbl",".cob",".cpy"}
 
-def read_archive(data):
+def read_archive(data,suffixes=SUFFIXES):
     if not data or len(data)>MAX_ARCHIVE: raise ValueError("ZIP must be 1–24 MB")
     files={}; seen=set(); ignored=0; total=0
     try:
@@ -36,7 +36,7 @@ def read_archive(data):
                 if stat.S_ISLNK(mode) or stat.S_IFMT(mode) not in (0,stat.S_IFREG,stat.S_IFDIR):
                     raise ValueError("archive contains special file")
                 if info.is_dir(): continue
-                if p.suffix.lower() not in SUFFIXES:
+                if p.suffix.lower() not in suffixes:
                     ignored+=1
                     continue
                 if info.flag_bits&1: raise ValueError("encrypted source files are unsupported")
@@ -53,7 +53,7 @@ def read_archive(data):
                 files[normalized]=source
     except (zipfile.BadZipFile,NotImplementedError,RuntimeError,EOFError,OSError) as exc:
         raise ValueError("invalid or unsupported ZIP") from exc
-    if not files: raise ValueError("no COBOL source files in ZIP")
+    if not files: raise ValueError("no supported source files in ZIP")
     return files,{"source_files":len(files),"source_bytes":total,"ignored_files":ignored}
 
 def chunks(source):

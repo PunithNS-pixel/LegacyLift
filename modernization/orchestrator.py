@@ -34,7 +34,7 @@ def status(conn,run_id):
     with conn.transaction():
         row=conn.execute("SELECT * FROM ll_modern.runs WHERE run_id=%s",(run_id,)).fetchone()
         if not row: raise KeyError("run not found")
-        states=conn.execute("""SELECT u.unit_id,u.state,u.job_id,u.reason,j.status AS job_status,j.proposal_id
+        states=conn.execute("""SELECT u.unit_id,u.state,u.job_id,u.reason,j.status AS job_status,j.proposal_id,j.error AS job_error,j.attempts AS job_attempts
             FROM ll_modern.run_units u LEFT JOIN ll_modern.jobs j ON j.job_id=u.job_id WHERE u.run_id=%s""",(run_id,)).fetchall()
     by_id={s["unit_id"]:s for s in states}
     units=[{**u,**by_id[u["unit_id"]]} for u in row["plan"]["units"]]
