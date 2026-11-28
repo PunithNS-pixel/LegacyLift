@@ -3,14 +3,14 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const id="[a-f0-9]{64}";
 const allowedGet=new RegExp("^runs/"+id+"/(review|passport|bundle)$|^runs/"+id+"/units/unit-"+id+"/source$|^proposals/"+id+"$");
-const allowedPost=new RegExp("^repositories$|^repositories/"+id+"/runs$|^repositories/(assess-zip|index-zip)$|^verify-run/"+id+"$");
+const allowedPost=new RegExp("^repositories$|^repositories/"+id+"/runs$|^repositories/(assess-zip|index-zip)$|^fixture-benchmark$|^verify-run/"+id+"$");
 async function proxy(req:NextRequest,{params}:{params:Promise<{path:string[]}>}){
  const path=(await params).path.join("/");
  const post=req.method==="POST";
  if(!(post?allowedPost:allowedGet).test(path))return Response.json({detail:"Unknown operation"},{status:404});
  // The local demo is not a public authenticated application.
  if(post&&!["http://localhost:3000","http://127.0.0.1:3000"].includes(req.headers.get("origin")||""))return Response.json({detail:"Local origin required"},{status:403});
- const assurance=path.startsWith("verify-run/");
+ const assurance=path.startsWith("verify-run/")||path==="fixture-benchmark";
  const token=process.env[assurance?"ASSURANCE_REPORT_TOKEN":"BANK_API_TOKEN"];
  if(!token||token.length<32)return Response.json({detail:"Backend credential not configured"},{status:503});
  const headers=new Headers({[assurance?"X-Assurance-Token":"X-Bank-Token"]:token});

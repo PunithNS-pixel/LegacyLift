@@ -1,9 +1,10 @@
 import subprocess
+import os
+from pathlib import Path
 
 
 def run_cobol(balance):
-    result = subprocess.run(
-        [
+    command = [
             "docker", "run",
             "--rm", "-i",
             "--network", "none",
@@ -14,7 +15,13 @@ def run_cobol(balance):
             "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges",
             "legacylift-cobol"
-        ],
+        ]
+    # Containerized fixture mode uses only the bundled, precompiled trusted fixture.
+    # No Docker socket or user-supplied executable is needed.
+    if os.getenv("ASSURANCE_LOCAL_FIXTURE")=="1":
+        command=[str(Path(__file__).resolve().parents[2]/"bin/assurance-interest")]
+    result = subprocess.run(
+        command,
         input=f"{balance}\n",
         capture_output=True,
         text=True,

@@ -39,3 +39,16 @@ def verify_run(rid:str,x_assurance_token:str=Header(default="")):
     except (httpx.HTTPError,ValueError,KeyError) as exc:
         raise HTTPException(502,"assurance handoff or report submission failed") from exc
     finally: LOCK.release()
+
+@app.post("/fixture-benchmark")
+def fixture_benchmark(x_assurance_token:str=Header(default="")):
+    token=os.getenv("ASSURANCE_REPORT_TOKEN","")
+    if len(token)<32 or not secrets.compare_digest(token.encode(),x_assurance_token.encode()):
+        raise HTTPException(401,"assurance credential required")
+    if not LOCK.acquire(blocking=False): raise HTTPException(409,"verification already running")
+    try:
+        from assurance.pipeline import run_pipeline
+        return run_pipeline()
+    except Exception as exc:
+        raise HTTPException(503,"controlled fixture benchmark unavailable") from exc
+    finally: LOCK.release()

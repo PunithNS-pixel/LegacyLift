@@ -83,6 +83,7 @@ services:
     build: .
     command: ["uvicorn","assurance.live_api:app","--host","0.0.0.0","--port","8002"]
     environment:
+      ASSURANCE_LOCAL_FIXTURE: "1"
       ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
     security_opt:
       - no-new-privileges:true

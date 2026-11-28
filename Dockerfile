@@ -8,9 +8,11 @@ COPY assurance assurance
 COPY modern_bank modern_bank
 COPY legacy legacy
 COPY shared shared
+COPY evidence/reports evidence/reports
 COPY tests tests
 COPY benchmarks benchmarks
 RUN mkdir -p /app/bin /app/bank-state && cobc -x -free -o /app/bin/bank-core /app/legacy/cobol/bank-core.cbl
+RUN cobc -x -free -o /app/bin/assurance-interest /app/shared/fixtures/assurance/interest.cob
 RUN useradd --create-home appuser && chown -R appuser:appuser /app
 USER appuser
 EXPOSE 8000
