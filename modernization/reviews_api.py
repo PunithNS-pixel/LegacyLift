@@ -35,3 +35,9 @@ def submit(rid:str,uid:str,req:Report): return call(reviews.submit,rid,uid,req.m
 def bundle(rid:str):
     data=call(candidate_bundle.build,rid)
     return Response(data,media_type="application/zip",headers={"Content-Disposition":f'attachment; filename="candidate-{rid}.zip"'})
+
+@router.get("/runs/{rid}/units/{uid}/handoff",dependencies=[Depends(assurance_auth)])
+def handoff(rid:str,uid:str): return call(reviews.handoff,rid,uid)
+
+@router.get("/assurance/runs/{rid}",dependencies=[Depends(assurance_auth)])
+def assurance_run(rid:str): return call(reviews.overview,rid)

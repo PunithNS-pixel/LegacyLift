@@ -86,3 +86,15 @@ def test_separate_report_credential(monkeypatch):
     with pytest.raises(HTTPException) as e: assurance_auth("b"*32)
     assert e.value.status_code==401
     assurance_auth("a"*32)
+
+def test_handoff_source_and_candidate(database):
+    with database() as conn:
+        rid=setup(conn)
+        u=reviews.overview(conn,rid)["units"][0]
+        h=reviews.handoff(conn,rid,u["unit_id"])
+        assert h["sources"]=={u["files"][0]:FILES[u["files"][0]]}
+        assert h["artifact"]["proposal_id"]==u["proposal_id"]
+        assert not h["deployment_allowed"]
+        reviews.submit(conn,rid,u["unit_id"],report(u,"pass"))
+        with pytest.raises(ValueError,match="not awaiting"):
+            reviews.handoff(conn,rid,u["unit_id"])

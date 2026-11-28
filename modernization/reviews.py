@@ -94,3 +94,20 @@ def submit(conn,run_id,unit_id,report):
         conn.execute("""INSERT INTO ll_modern.reviews(run_id,unit_id,revision,proposal_id,report_id,report,repair_job_id)
             VALUES (%s,%s,%s,%s,%s,%s,%s)""",(run_id,unit_id,current["revision"],current["proposal_id"],report_id,Jsonb(report),repair))
     return overview(conn,run_id)
+
+def handoff(conn,run_id,unit_id):
+    with conn.transaction():
+        run=orchestrator.status(conn,run_id)
+        unit=next((u for u in run["units"] if u["unit_id"]==unit_id),None)
+        if not unit: raise KeyError("unit not found")
+        repo=semantic.load(conn,run["repository_id"])
+        current=unit_state(conn,run,unit,repo)
+        if current["review_status"]!="awaiting_assurance":
+            raise ValueError("unit not awaiting assurance")
+        artifact=checked_artifact(conn,current["proposal_id"],repo,unit["files"][0])
+        sources={p:repo["files"][p] for p in current["source_hashes"]}
+        if any(sha(s)!=current["source_hashes"][p] for p,s in sources.items()):
+            raise ValueError("source content does not match manifest")
+        return {"run_id":run_id,"unit_id":unit_id,"repository_id":run["repository_id"],
+            "entry":unit["files"][0],"revision":current["revision"],
+            "sources":sources,"artifact":artifact,"deployment_allowed":False}
