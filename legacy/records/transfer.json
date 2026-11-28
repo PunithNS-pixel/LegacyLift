@@ -1,0 +1,8 @@
+{
+  "operation": "TRANSFER",
+  "transaction_id": "demo-transfer-001",
+  "source_account": "ACC-1001",
+  "target_account": "ACC-1002",
+  "currency": "INR",
+  "amount_paise": 1000000
+}

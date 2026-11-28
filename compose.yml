@@ -9,3 +9,7 @@ services:
       - ALL
     mem_limit: 512m
     pids_limit: 128
+    volumes:
+      - bank-state:/app/bank-state
+volumes:
+  bank-state:

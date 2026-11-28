@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from .analyzer import analyze, context_for
 from .reference import interest
 
-app=FastAPI(title='LegacyLift Modernization',version='0.2.0')
+app=FastAPI(title='LegacyLift Modernization',version='0.3.0')
 class Sources(BaseModel):
     files:dict[str,str]
 class ContextRequest(Sources):
@@ -13,7 +13,7 @@ class InterestRequest(BaseModel):
     balance_paise:int=Field(strict=True,ge=0,le=999999999999)
 
 @app.get('/health')
-def health(): return {'status':'ok','version':'0.2.0'}
+def health(): return {'status':'ok','version':'0.3.0'}
 
 @app.post('/api/analyze')
 def analyze_repository(req:Sources):

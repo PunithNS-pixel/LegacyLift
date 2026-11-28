@@ -13,3 +13,6 @@ Literal CALL/COPY discovery, cycle-safe dependency closure, SHA-256 source inven
 - POST /api/plan: same payload as /api/analyze; returns SCC migration units, dependency-first waves and propagated review requirements. It uses the existing heuristic dependency inventory, not a complete compiler.
 - From root run python -m pytest -v and python -m benchmarks.repository_analysis. Benchmark is synthetic inventory/planning only; report actual measurements separately.
 - No execution of arbitrary uploaded source. No proof, LLM, semantic RAG, or deployment automation yet.
+
+## v0.3 — legacy banking demo
+See legacy/README.md for operation commands, fixed-width record layout and durable journal protocol. Monetary business logic is executed in COBOL; the trusted Python adapter provides account metadata and storage. The new tests exercise the actual compiled binary when GnuCOBOL is available. The parser is still a limited subset and does not translate this entire program yet.
