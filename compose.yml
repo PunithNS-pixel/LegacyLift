@@ -79,6 +79,30 @@ services:
     depends_on:
       db-migrate:
         condition: service_completed_successfully
+  assurance:
+    build: .
+    command: ["uvicorn","assurance.live_api:app","--host","0.0.0.0","--port","8002"]
+    environment:
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    depends_on:
+      modernization:
+        condition: service_started
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    depends_on:
+      - modernization
+      - assurance
 volumes:
   bank-state:
   postgres-data:

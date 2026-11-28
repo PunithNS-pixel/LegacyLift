@@ -23,6 +23,21 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y gnucobol
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+      - run: docker build -t legacylift-cobol -f assurance/sandbox/Dockerfile .
+      - run: python -m pytest -q --ignore=tests/assurance/test_reliability.py
+        # Original assurance reliability requires its own external database and Docker stack.
 
       - run: python -m benchmarks.repository_scale
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build

@@ -20,7 +20,7 @@ Preserve monetary integer paise, COBOL arithmetic, input/output behavior and sid
 Do not invent absent dependencies or change business policy. Expose unknowns as assumptions.
 Do not use network, subprocesses, filesystem or external packages in the proposed business logic.
 Return only a JSON object with keys python_code (string), notes (array of strings), assumptions (array of strings).
-Translate only the requested entry program. Use other sources as context, not extra standalone translations. Keep notes and assumptions concise. Do not claim successful verification. No tool calls."""
+For a simple single-input ACCEPT, IF, COMPUTE, DISPLAY interest-style program, use exactly three top-level Python statements: variable = int(input()), if/else with one integer floor-division assignment per branch, print(variable). No wrapper or imports for this shape. Translate only the requested entry program. Use other sources as context, not extra standalone translations. Keep notes and assumptions concise. Do not claim successful verification. No tool calls."""
 
 def provider_config():
     url=os.getenv("LLM_CHAT_URL","")

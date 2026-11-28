@@ -4,3 +4,6 @@ pytest>=8,<10
 httpx>=0.28,<1
 psycopg[binary]>=3.2,<4
 psycopg-pool>=3.2,<4
+z3-solver>=4.13,<5
+hypothesis>=6.112,<7
+pg8000>=1.31,<2

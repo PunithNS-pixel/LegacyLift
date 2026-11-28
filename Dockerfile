@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY modernization modernization
+COPY assurance assurance
 COPY modern_bank modern_bank
 COPY legacy legacy
 COPY shared shared

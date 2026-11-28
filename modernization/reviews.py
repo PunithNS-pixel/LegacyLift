@@ -61,6 +61,7 @@ def overview(conn,run_id):
         "assurance_status":"external_reports_not_independently_validated_here","deployment_allowed":False}
 
 def submit(conn,run_id,unit_id,report):
+    if report.get("evidence") is not None and fingerprint(report["evidence"])!=report["evidence_sha256"]: raise ValueError("evidence fingerprint mismatch")
     if len(stable(report))>20000: raise ValueError("report exceeds size limit")
     if report["verdict"]=="fail":
         if not report["counterexamples"] or len(stable(report["counterexamples"]))>16000:
