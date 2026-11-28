@@ -24,7 +24,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y gnucobol
       - run: pip install -r requirements.txt
       - run: docker build -t legacylift-cobol -f assurance/sandbox/Dockerfile .
-      - run: python -m pytest -q --ignore=tests/assurance/test_reliability.py
+      - run: python -m pytest -q tests --ignore=tests/assurance/test_reliability.py
         # Original assurance reliability requires its own external database and Docker stack.
 
       - run: python -m benchmarks.repository_scale
@@ -41,3 +41,17 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+
+  assurance-reliability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: docker compose -f assurance/reliability/compose.yml up -d --wait
+      - run: docker exec -i legacylift-assurance-db psql -v ON_ERROR_STOP=1 -U assurance_user -d assurance_db < assurance/reliability/schema.sql
+      - run: python -m pytest -q tests/assurance/test_reliability.py
+      - if: always()
+        run: docker compose -f assurance/reliability/compose.yml down -v
