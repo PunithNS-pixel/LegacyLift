@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "source_total_paise": 1010436506,
+  "target_total_paise": 1010436506,
+  "tables": {
+    "customers": {
+      "source_count": 1000,
+      "target_count": 1000,
+      "source_hash": "a5035331ce05019e31cd14717c57ca080acff031a29e5ca0c0a20214fc1cad38",
+      "target_hash": "a5035331ce05019e31cd14717c57ca080acff031a29e5ca0c0a20214fc1cad38",
+      "missing": [],
+      "extra": [],
+      "changed": [],
+      "duplicate_target": 0,
+      "passed": true
+    },
+    "accounts": {
+      "source_count": 1000,
+      "target_count": 1000,
+      "source_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+      "target_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+      "missing": [],
+      "extra": [],
+      "changed": [],
+      "duplicate_target": 0,
+      "passed": true
+    },
+    "transactions": {
+      "source_count": 1000,
+      "target_count": 1000,
+      "source_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+      "target_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+      "missing": [],
+      "extra": [],
+      "changed": [],
+      "duplicate_target": 0,
+      "passed": true
+    },
+    "interest": {
+      "source_count": 1000,
+      "target_count": 1000,
+      "source_hash": "3727057594073296ea00a3eae977631c0e51ae5d7baaa8eff4243b75f78da8ea",
+      "target_hash": "3727057594073296ea00a3eae977631c0e51ae5d7baaa8eff4243b75f78da8ea",
+      "missing": [],
+      "extra": [],
+      "changed": [],
+      "duplicate_target": 0,
+      "passed": true
+    }
+  }
+}

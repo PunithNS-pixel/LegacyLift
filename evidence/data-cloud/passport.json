@@ -1,0 +1,109 @@
+{
+  "created_utc": "2026-11-28T06:00:27.233159+00:00",
+  "reconciliation": {
+    "passed": true,
+    "source_total_paise": 1010436506,
+    "target_total_paise": 1010436506,
+    "tables": {
+      "customers": {
+        "source_count": 1000,
+        "target_count": 1000,
+        "source_hash": "a5035331ce05019e31cd14717c57ca080acff031a29e5ca0c0a20214fc1cad38",
+        "target_hash": "a5035331ce05019e31cd14717c57ca080acff031a29e5ca0c0a20214fc1cad38",
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "duplicate_target": 0,
+        "passed": true
+      },
+      "accounts": {
+        "source_count": 1000,
+        "target_count": 1000,
+        "source_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+        "target_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "duplicate_target": 0,
+        "passed": true
+      },
+      "transactions": {
+        "source_count": 1000,
+        "target_count": 1000,
+        "source_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+        "target_hash": "49504522a0b9110a5ab428e5042322a3b7bf54a9deafd62a49dff578ecc7219e",
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "duplicate_target": 0,
+        "passed": true
+      },
+      "interest": {
+        "source_count": 1000,
+        "target_count": 1000,
+        "source_hash": "3727057594073296ea00a3eae977631c0e51ae5d7baaa8eff4243b75f78da8ea",
+        "target_hash": "3727057594073296ea00a3eae977631c0e51ae5d7baaa8eff4243b75f78da8ea",
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "duplicate_target": 0,
+        "passed": true
+      }
+    },
+    "source_files": {
+      "customers": "ddd4d8b98f673ba5c42af572c4446ab9a1366e12f514e97cd505d824bf10709f",
+      "accounts": "ead11d30ee9c4d5d91e42ab4e883ca730d080b4b3b72f1e7cbe17f5bdf865471",
+      "transactions": "ead11d30ee9c4d5d91e42ab4e883ca730d080b4b3b72f1e7cbe17f5bdf865471",
+      "interest": "0915fea108e3db61fd6f8495129cdfac6634de4cdc02f66308c93d511b64ba75"
+    }
+  },
+  "attachments": [
+    {
+      "kind": "source_snapshot",
+      "filename": "accounts.dat",
+      "sha256": "ead11d30ee9c4d5d91e42ab4e883ca730d080b4b3b72f1e7cbe17f5bdf865471"
+    },
+    {
+      "kind": "etl_source",
+      "filename": "pipeline.py",
+      "sha256": "83b96d2bab43d1ef6ed93a9e4b24644ba970b9ab054c64d4523b83d1e06bf5e7"
+    },
+    {
+      "kind": "database_schema",
+      "filename": "schema.sql",
+      "sha256": "e769300a75e61488094c007507baff7a4a4d3106bb149510812f81c1c6832a38"
+    },
+    {
+      "kind": "idempotency_before",
+      "filename": "audit-before-rerun.json",
+      "sha256": "07393b93d0fb518e726615ef14d8315b02413dbf79923cd321246fdfefdc0424"
+    },
+    {
+      "kind": "idempotency_after",
+      "filename": "audit.json",
+      "sha256": "07393b93d0fb518e726615ef14d8315b02413dbf79923cd321246fdfefdc0424"
+    },
+    {
+      "kind": "corruption_detection",
+      "filename": "audit-corruption.json",
+      "sha256": "f1a7a4a112d1d34a54c9bcf4995dda6206b179c5849df144e60e73023e4fc9da"
+    },
+    {
+      "kind": "recovery",
+      "filename": "audit-recovery.json",
+      "sha256": "07393b93d0fb518e726615ef14d8315b02413dbf79923cd321246fdfefdc0424"
+    },
+    {
+      "kind": "automated_tests",
+      "filename": "test-results.txt",
+      "sha256": "e534b79b92af682320ae07f02655c45a408b18f2086200f8ec586cc9827674db"
+    }
+  ],
+  "human_approval": "PENDING",
+  "migration_approval": "NOT APPROVED",
+  "limitations": [
+    "Synthetic fixture adapter only",
+    "External evidence hashes establish file identity, not correctness",
+    "Independent verification and human review required"
+  ]
+}

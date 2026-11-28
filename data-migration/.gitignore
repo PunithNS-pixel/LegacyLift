@@ -3,3 +3,6 @@ __pycache__/
 fixtures/
 output/
 .env
+
+.venv/
+downloaded/
