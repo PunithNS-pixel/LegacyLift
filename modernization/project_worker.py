@@ -18,7 +18,7 @@ def tick(conn):
     # Session advisory lock, released on disconnect, serializes project coordinators.
     if not conn.execute("SELECT pg_try_advisory_lock(901,1) AS locked").fetchone()["locked"]: return
     try:
-        p=conn.execute("SELECT * FROM ll_modern.projects WHERE status IN ('queued','active') ORDER BY updated_at,project_id LIMIT 1").fetchone()
+        p=conn.execute("SELECT * FROM ll_modern.projects WHERE status IN ('queued','active') ORDER BY CASE WHEN assessment->>'scope'='preview' THEN 0 ELSE 1 END,updated_at,project_id LIMIT 1").fetchone()
         if not p: return
         try: projects.advance(conn,p,verify)
         except Exception as exc:
@@ -34,7 +34,7 @@ def main():
         try:
             with connect(autocommit=True) as conn:
                 while True:
-                    tick(conn);time.sleep(3)
+                    tick(conn);time.sleep(1)
         except Exception:
             log.warning("coordinator connection unavailable; reconnecting")
             time.sleep(5)

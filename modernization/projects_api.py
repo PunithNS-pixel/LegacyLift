@@ -13,6 +13,7 @@ class ProjectRequest(BaseModel):
     files:dict[str,str]=Field(default_factory=dict)
     consent:bool=Field(default=False,strict=True)
     profile:str=Field(default="cobol-python",max_length=30)
+    scope:str=Field(default="full",max_length=10)
 
 @router.post("",status_code=202)
 def create(req:ProjectRequest):
@@ -23,15 +24,15 @@ def create(req:ProjectRequest):
         except ValueError as exc: raise HTTPException(400,str(exc)) from exc
         origin=req.repository_url
     else: files,origin=req.files,"uploaded files"
-    return call(projects.create,files,req.label,origin,True,req.profile)
+    return call(projects.create,files,req.label,origin,True,req.profile,req.scope)
 
 @router.post("/zip",status_code=202)
-async def create_zip(request:Request,consent:bool=False,label:str="Repository ZIP",profile:str="cobol-python"):
+async def create_zip(request:Request,consent:bool=False,label:str="Repository ZIP",profile:str="cobol-python",scope:str="full"):
     if not consent: raise HTTPException(400,"explicit source consent required")
     try: suffixes=profile_parts.profile_config(profile)[0]
     except ValueError as exc: raise HTTPException(400,str(exc)) from exc
     files,_=await archive(request,suffixes)
-    return await run_in_threadpool(call,projects.create,files,label,"uploaded ZIP",True,profile)
+    return await run_in_threadpool(call,projects.create,files,label,"uploaded ZIP",True,profile,scope)
 
 @router.get("")
 def recent(): return call(projects.list_recent)
@@ -43,7 +44,7 @@ def status(pid:str): return call(projects.view,pid)
 def source(pid:str,path:str): return call(projects.source,pid,path)
 
 @router.post("/{pid}/retry",status_code=202)
-def retry(pid:str): return call(projects.retry,pid)
+def retry(pid:str,scope:str|None=None): return call(projects.retry,pid,scope)
 
 @router.get("/{pid}/parts/{part_id}")
 def part(pid:str,part_id:str): return call(profile_parts.artifact,pid,part_id)

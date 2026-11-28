@@ -37,22 +37,29 @@ def fetch_github(url,profile='cobol-python'):
         files={p.split("/",1)[1]:s for p,s in files.items()}
     return files,info
 
-def create(conn,files,label,origin,consent,profile="cobol-python"):
+def create(conn,files,label,origin,consent,profile="cobol-python",scope="full"):
+    if scope not in ("full","preview"): raise ValueError("invalid modernization scope")
     if consent is not True: raise ValueError("explicit source consent required")
     profile_parts.validate_files(files,profile)
     cobol=profile.startswith("cobol")
     graph=analyze(files) if cobol else profile_parts.inventory(files,profile)
     # Keep the existing independently verified lane for small COBOL repositories.
     # Large closure or alternative target uses explicitly unlinked candidate parts.
-    strategy="verified_units" if profile=="cobol-python" and sum(map(len,files.values()))<=profile_parts.PART_CHARS else "candidate_parts"
+    strategy="verified_units" if scope=="full" and profile=="cobol-python" and sum(map(len,files.values()))<=profile_parts.PART_CHARS else "candidate_parts"
     descriptors=[]
     if strategy=="verified_units":
         assessment=ingestion.assess(files)
     else:
         descriptors=profile_parts.describe(files,profile)
+        total_parts=len(descriptors)
+        if scope=="preview":
+            # Prefer a complete small source file, otherwise the shortest available span.
+            descriptors=[min(descriptors,key=lambda d:(not d["whole_file"],d["end"]-d["start"],d["path"],d["start"]))]
         assessment={"files":len(files),"lines":graph["total_lines"],"units":len(descriptors),
             "partitions":[],"blocked_components":[],"source_manifest":{p:sha(s) for p,s in files.items()},
             "limitations":["Source spans are not linked or independently verified."]}
+    assessment["scope"]=scope
+    if strategy=="candidate_parts": assessment["total_available_parts"]=total_parts
     pid=uuid.uuid4().hex
     with conn.transaction():
         conn.execute("""INSERT INTO ll_modern.projects(project_id,label,origin,files,assessment,graph,profile,strategy)
@@ -60,9 +67,9 @@ def create(conn,files,label,origin,consent,profile="cobol-python"):
         if descriptors: profile_parts.add_parts(conn,pid,descriptors)
     return {"project_id":pid,"status":"queued"}
 
-def retry(conn,pid):
+def retry(conn,pid,scope=None):
     p=row_for(conn,pid)
-    return create(conn,p["files"],p["label"]+" (new attempt)",p["origin"],True,p["profile"])
+    return create(conn,p["files"],p["label"]+" (new attempt)",p["origin"],True,p["profile"],scope or p["assessment"].get("scope","full"))
 
 def row_for(conn,pid):
     row=conn.execute("SELECT * FROM ll_modern.projects WHERE project_id=%s",(pid,)).fetchone()
@@ -98,7 +105,8 @@ def source(conn,pid,path):
     if path not in p["files"]: raise KeyError("source not found")
     s=p["files"][path]
     if sha(s)!=p["assessment"]["source_manifest"][path]: raise ValueError("source fingerprint mismatch")
-    return {"path":path,"source":s}
+    from .routine_graph import discover
+    return {"path":path,"source":s,"routine_graph":discover(path,s)}
 
 def advance(conn,p,verify,indexer=semantic.index):
     """One bounded step; advisory lock owned by the dedicated worker session."""
