@@ -546,3 +546,8 @@ td:nth-child(3),td:nth-child(4),.link,pre,code,kbd,samp,.file>small,.recharts-su
  .login-card>h1{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){.landing-enterprise>*{animation:none}.hero-cta:hover svg{transform:none}}
+
+/* Audit fixes: preserve readable multi-file errors and narrow controls. */
+.audit-error{white-space:pre-line;overflow-wrap:anywhere}
+.link[aria-pressed=true]{color:#fff;text-decoration-thickness:2px}
+@media(max-width:650px){.editorbar select{min-width:0}.scroll{overflow-x:auto}.overview-status{max-width:100%}.file>button{max-width:100%}}

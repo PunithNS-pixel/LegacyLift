@@ -21,4 +21,26 @@ verification:{section:"verification",provenance:"Synthetic UI example — Z3 not
 reliability:{section:"reliability",provenance:"Synthetic UI example — not measured",rows:[{id:"LOAD",check:"Load test",status:"pending"},{id:"CONC",check:"Concurrent writes",status:"pending"},{id:"CRASH",check:"Crash recovery",status:"pending"}],samples:[{label:"10",value:30},{label:"50",value:64},{label:"100",value:120}]},
 control:{section:"control",provenance:"Synthetic UI example — not an approval",rows:[{id:"INT-001",check:"Formal verification",status:"fail"},{id:"DATA",check:"Data reconciliation",status:"pending"},{id:"SHADOW",check:"Shadow execution",status:"pending"}]}
 };
-export function parseEvidence(raw:string):Evidence{const e=JSON.parse(raw);if(!sections.includes(e.section)||typeof e.provenance!=="string"||!Array.isArray(e.rows)||!e.rows.every((r:Row)=>typeof r.id==="string"&&typeof r.check==="string"&&["pass","fail","pending"].includes(r.status)&&["legacy","modern","detail"].every(k=>r[k as keyof Row]===undefined||typeof r[k as keyof Row]==="string"))|| (e.logs!==undefined&&(!Array.isArray(e.logs)||!e.logs.every((x:unknown)=>typeof x==="string"))) || (e.samples!==undefined&&(!Array.isArray(e.samples)||!e.samples.every((x:{label:string;value:number})=>typeof x.label==="string"&&Number.isFinite(x.value)))))throw new Error("Invalid evidence format. See frontend README.");return e;}
+export function parseEvidence(raw:string):Evidence{
+ const e=JSON.parse(raw);
+ const isObject=(v:unknown):v is Record<string,unknown>=>typeof v==="object"&&v!==null&&!Array.isArray(v);
+ const invalid=()=>new Error("Invalid evidence format. See frontend README.");
+ if(!isObject(e)||typeof e.section!=="string"||!sections.includes(e.section)||typeof e.provenance!=="string"||!e.provenance.trim()||!Array.isArray(e.rows))throw invalid();
+ const ids=new Set<string>();
+ for(const r of e.rows){
+  if(!isObject(r)||typeof r.id!=="string"||!r.id.trim()||ids.has(r.id)||typeof r.check!=="string"||!r.check.trim()||typeof r.status!=="string"||!["pass","fail","pending"].includes(r.status)||!["legacy","modern","detail"].every(k=>r[k]===undefined||typeof r[k]==="string"))throw invalid();
+  ids.add(r.id);
+ }
+ if(e.logs!==undefined&&(!Array.isArray(e.logs)||!e.logs.every(x=>typeof x==="string")))throw invalid();
+ if(e.samples!==undefined&&(!Array.isArray(e.samples)||!e.samples.every(x=>isObject(x)&&typeof x.label==="string"&&typeof x.value==="number"&&Number.isFinite(x.value))))throw invalid();
+ return e as unknown as Evidence;
+}
+export function readWorkspace(raw:string):{files:Source[];evidence:Record<string,Evidence>}{
+ const s=JSON.parse(raw);
+ if(!s||!Array.isArray(s.files)||!s.evidence||typeof s.evidence!=="object"||Array.isArray(s.evidence))throw new Error("Invalid saved workspace");
+ const files:Source[]=s.files;
+ if(!files.every(x=>x&&typeof x.name==="string"&&x.name.trim()&&typeof x.text==="string")||new Set(files.map(x=>x.name)).size!==files.length)throw new Error("Invalid saved source files");
+ const evidence:Record<string,Evidence>={};
+ for(const [key,value] of Object.entries(s.evidence)){const e=parseEvidence(JSON.stringify(value));if(key!==e.section)throw new Error("Invalid saved evidence section");evidence[key]=e;}
+ return {files,evidence};
+}
