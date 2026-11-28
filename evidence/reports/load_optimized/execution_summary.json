@@ -1,0 +1,22 @@
+[
+    {
+        "Users":  10,
+        "ExitCode":  0,
+        "ReportExists":  true
+    },
+    {
+        "Users":  50,
+        "ExitCode":  0,
+        "ReportExists":  true
+    },
+    {
+        "Users":  100,
+        "ExitCode":  0,
+        "ReportExists":  true
+    },
+    {
+        "Users":  500,
+        "ExitCode":  0,
+        "ReportExists":  true
+    }
+]

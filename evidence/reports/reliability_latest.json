@@ -1,0 +1,287 @@
+{
+    "project": "LegacyLift",
+    "module": "D - Reliability and Performance",
+    "verification_id": "96cf2bb4-8f2f-450c-b98a-c3f06c07f595",
+    "generated_at": "2026-11-28T06:45:12.548997+00:00",
+    "target": "Isolated assurance banking benchmark",
+    "thresholds": {
+        "maximum_error_rate_percent": 1.0,
+        "maximum_p95_latency_ms": 2000
+    },
+    "baseline_performance": [
+        {
+            "users": 10,
+            "requests": 482,
+            "failures": 0,
+            "error_rate_percent": 0.0,
+            "average_latency_ms": 199.9699528236461,
+            "p95_latency_ms": 450.0,
+            "p99_latency_ms": 580.0,
+            "requests_per_second": 8.112292609532398,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": true
+            },
+            "status": "PASS",
+            "evidence_sha256": "b7a703960637c36b7bfc1f27141c353d32d17f66848e108dee144bbc65be645d"
+        },
+        {
+            "users": 50,
+            "requests": 880,
+            "failures": 8,
+            "error_rate_percent": 0.9090909090909091,
+            "average_latency_ms": 2179.9147874942983,
+            "p95_latency_ms": 9900.0,
+            "p99_latency_ms": 11000.0,
+            "requests_per_second": 14.506129221892802,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": false
+            },
+            "status": "FAIL",
+            "evidence_sha256": "4adbf87d82c9f550f98e741261dd27ee3921f0d24645ff900dc5f6fc27994606"
+        },
+        {
+            "users": 100,
+            "requests": 933,
+            "failures": 135,
+            "error_rate_percent": 14.469453376205788,
+            "average_latency_ms": 5114.545762515555,
+            "p95_latency_ms": 14000.0,
+            "p99_latency_ms": 15000.0,
+            "requests_per_second": 14.647642620522706,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": false,
+                "latency_target_met": false
+            },
+            "status": "FAIL",
+            "evidence_sha256": "ee43976a33e09dccd4568de4c7b1bbdb3f1e80130dd705afbe2ecf2d88d4e434"
+        },
+        {
+            "users": 500,
+            "requests": 2140,
+            "failures": 324,
+            "error_rate_percent": 15.14018691588785,
+            "average_latency_ms": 24821.732337265854,
+            "p95_latency_ms": 38000.0,
+            "p99_latency_ms": 38000.0,
+            "requests_per_second": 15.915795748005781,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": false,
+                "latency_target_met": false
+            },
+            "status": "FAIL",
+            "evidence_sha256": "36bda75313d4335f8b5ad8b0a23f45c09bc9495855845441513c1461c6d919fc"
+        }
+    ],
+    "optimized_performance": [
+        {
+            "users": 10,
+            "requests": 542,
+            "failures": 0,
+            "error_rate_percent": 0.0,
+            "average_latency_ms": 40.162938450184036,
+            "p95_latency_ms": 76.0,
+            "p99_latency_ms": 94.0,
+            "requests_per_second": 9.258401851692778,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": true
+            },
+            "status": "PASS",
+            "evidence_sha256": "ea9daec6bb7638588880a53205fcd45e5eed9fa3c7c63487e4b24338846cb461"
+        },
+        {
+            "users": 50,
+            "requests": 2646,
+            "failures": 0,
+            "error_rate_percent": 0.0,
+            "average_latency_ms": 35.17950655895133,
+            "p95_latency_ms": 73.0,
+            "p99_latency_ms": 120.0,
+            "requests_per_second": 44.520598942994205,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": true
+            },
+            "status": "PASS",
+            "evidence_sha256": "a6f9c338aad3d9e410b9f6282f2500e86bd51a50209a9c958e2834fa69fa2760"
+        },
+        {
+            "users": 100,
+            "requests": 5334,
+            "failures": 0,
+            "error_rate_percent": 0.0,
+            "average_latency_ms": 41.04566310891806,
+            "p95_latency_ms": 110.0,
+            "p99_latency_ms": 180.0,
+            "requests_per_second": 89.76984650296778,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": true
+            },
+            "status": "PASS",
+            "evidence_sha256": "9227be02aeeb0a6bee91e18643064a62cd6669ea816fd62a715bcb35246a5f5a"
+        },
+        {
+            "users": 500,
+            "requests": 15922,
+            "failures": 0,
+            "error_rate_percent": 0.0,
+            "average_latency_ms": 2484.1849671177724,
+            "p95_latency_ms": 3800.0,
+            "p99_latency_ms": 4400.0,
+            "requests_per_second": 131.4102227556455,
+            "checks": {
+                "requests_executed": true,
+                "error_rate_target_met": true,
+                "latency_target_met": false
+            },
+            "status": "FAIL",
+            "evidence_sha256": "042470bf62236961a62e0b792d7988692e840c3026601f6141137dbb3ed5f303"
+        }
+    ],
+    "performance_comparison": [
+        {
+            "users": 10,
+            "before_failures": 0,
+            "after_failures": 0,
+            "before_p95_ms": 450.0,
+            "after_p95_ms": 76.0,
+            "p95_reduction_percent": 83.11,
+            "before_rps": 8.112292609532398,
+            "after_rps": 9.258401851692778,
+            "throughput_improvement_percent": 14.13
+        },
+        {
+            "users": 50,
+            "before_failures": 8,
+            "after_failures": 0,
+            "before_p95_ms": 9900.0,
+            "after_p95_ms": 73.0,
+            "p95_reduction_percent": 99.26,
+            "before_rps": 14.506129221892802,
+            "after_rps": 44.520598942994205,
+            "throughput_improvement_percent": 206.91
+        },
+        {
+            "users": 100,
+            "before_failures": 135,
+            "after_failures": 0,
+            "before_p95_ms": 14000.0,
+            "after_p95_ms": 110.0,
+            "p95_reduction_percent": 99.21,
+            "before_rps": 14.647642620522706,
+            "after_rps": 89.76984650296778,
+            "throughput_improvement_percent": 512.86
+        },
+        {
+            "users": 500,
+            "before_failures": 324,
+            "after_failures": 0,
+            "before_p95_ms": 38000.0,
+            "after_p95_ms": 3800.0,
+            "p95_reduction_percent": 90.0,
+            "before_rps": 15.915795748005781,
+            "after_rps": 131.4102227556455,
+            "throughput_improvement_percent": 725.66
+        }
+    ],
+    "operational_reliability": {
+        "tests": [
+            {
+                "test": "test_concurrent_withdrawals",
+                "status": "PASS",
+                "duration_seconds": 1.191
+            },
+            {
+                "test": "test_duplicate_transactions",
+                "status": "PASS",
+                "duration_seconds": 0.39
+            },
+            {
+                "test": "test_atomic_rollback",
+                "status": "PASS",
+                "duration_seconds": 0.087
+            },
+            {
+                "test": "test_database_unavailability",
+                "status": "PASS",
+                "duration_seconds": 5.257
+            },
+            {
+                "test": "test_container_restart_recovery",
+                "status": "PASS",
+                "duration_seconds": 3.352
+            }
+        ],
+        "missing_tests": [],
+        "status": "PASS"
+    },
+    "financial_integrity": {
+        "test": "POST_LOAD_DATA_INTEGRITY",
+        "opening_balances": {
+            "LOAD001": 100000000,
+            "LOAD002": 100000000
+        },
+        "closing_balances": {
+            "LOAD001": 99993400,
+            "LOAD002": 100006600
+        },
+        "total_before": 200000000,
+        "total_after": 200000000,
+        "money_loss_paise": 0,
+        "committed_transactions": 9786,
+        "ledger_entries": 19572,
+        "transaction_errors": [],
+        "ledger_verification": {
+            "total_entries": 19572,
+            "checks": {
+                "valid_entries": true,
+                "unique_entries": true,
+                "balanced_transactions": true,
+                "ledger_reconciled": true,
+                "valid_balances": true
+            },
+            "invalid_entries": [],
+            "duplicate_entries": [],
+            "unbalanced_transactions": {},
+            "balance_mismatches": {},
+            "status": "PASS"
+        },
+        "checks": {
+            "money_conserved": true,
+            "no_negative_balances": true,
+            "transactions_executed": true,
+            "unique_transaction_ids": true,
+            "correct_transaction_entries": true,
+            "no_orphan_ledger_entries": true,
+            "ledger_count_correct": true,
+            "ledger_reconciled": true
+        },
+        "status": "PASS"
+    },
+    "summary": {
+        "functional_reliability_passed": true,
+        "performance_targets_met": false,
+        "zero_recorded_http_failures": true,
+        "maximum_tested_users": 500,
+        "optimized_workloads_passed": 3
+    },
+    "limitations": [
+        "Benchmark uses synthetic banking accounts",
+        "Load integrity evidence is cumulative",
+        "No request-by-request commit reconciliation",
+        "Production backend integration not verified",
+        "Not a production deployment certification"
+    ],
+    "status": "PARTIALLY_VERIFIED",
+    "production_ready": false
+}

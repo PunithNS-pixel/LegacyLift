@@ -1,0 +1,25 @@
+services:
+  assurance-db:
+    image: postgres:16
+    container_name: legacylift-assurance-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: assurance_db
+      POSTGRES_USER: assurance_user
+      POSTGRES_PASSWORD: assurance_dev_password
+
+    ports:
+      - "127.0.0.1:5435:5432"
+
+    volumes:
+      - assurance_pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assurance_user -d assurance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  assurance_pgdata:
