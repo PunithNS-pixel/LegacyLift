@@ -6,7 +6,7 @@ try {
  const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  const pid="a".repeat(32),rid="b".repeat(64),aid="c".repeat(64),uid="unit-"+"d".repeat(64);
- let created=false,queued=true;
+ let created=false,queued=true,retryScenario=false,retried=false;
  const sample={input:1000000,expected:50000,actual:50000};
  const report={verdict:"pass",counterexamples:[],evidence:{method:"CI UI fixture",solver_status:"UNSAT",sample_count:1,samples:[sample]}};
  const result=()=>({project_id:pid,label:"CI test project",origin:"https://github.com/example/legacy",status:queued?"queued":"complete",error:null,
@@ -27,7 +27,12 @@ try {
    assert.equal(route.request().postDataJSON().repository_url,"https://github.com/example/legacy");
    assert.equal(route.request().postDataJSON().consent,true);assert.equal(route.request().postDataJSON().scope,"preview");created=true;body={project_id:pid,status:"queued"};
   }else if(path==="projects")body=created?[{project_id:pid,label:"CI test project",origin:"GitHub",status:"queued"}]:[];
-  else if(path==="projects/"+pid)body=result();
+  else if(path==="projects/"+pid){
+    body=result();
+    if(retryScenario){body.strategy="candidate_parts";body.status="active";body.units=[{unit_id:"e".repeat(64),run_id:"",files:["bad.cbl"],state:retried?"queued":"failed",review_status:"not_available",revision:0,reason:"invalid syntax",review_history:[],error_history:[{attempt:3,status:"failed",error:"invalid syntax"}]}];body.generated=0;body.review_counts={};}
+  }else if(path==="projects/"+pid+"/retry-failed"){
+    assert.equal(route.request().method(),"POST");assert.equal(u.searchParams.get("part_id"),"e".repeat(64));retried=true;body={project_id:pid,requeued:1};
+  }
   else if(path==="projects/"+pid+"/source")body={source:"IDENTIFICATION DIVISION.",routine_graph:{nodes:[{id:"MAIN",line:1},{id:"CHECK",line:2}],edges:[{source:"MAIN",target:"CHECK",kind:"PERFORM",line:1}],scope:"CI routine fixture"}};
   else if(path==="proposals/"+aid)body={python_code:"print(50000)",evidence:{model:"CI-test-double",python_sha256:"e".repeat(64)},status:"unverified"};
   else body={};
@@ -52,6 +57,11 @@ try {
   if(path==="twin")await page.getByRole("cell",{name:"50000",exact:true}).first().waitFor();
   if(path==="passport")await page.getByRole("button",{name:"Candidate ZIP"}).waitFor();
  }
+ retryScenario=true;
+ await page.goto("http://localhost:3000/workspace");
+ await page.getByRole("button",{name:"Regenerate section",exact:true}).click();
+ await page.getByText("1 failed section(s) queued. Successful candidates preserved.",{exact:true}).waitFor();
+ assert.equal(retried,true);
  assert.deepEqual(errors,[]);
  console.log("Browser regression passed: queued transition, X-Ray, candidate output and all 10 sidebar routes (mocked API transport).");
 } finally {await browser.close()}

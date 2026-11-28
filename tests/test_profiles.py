@@ -117,3 +117,15 @@ def test_old_failure_without_artifact_retries_with_diagnostic(database):
             return response("print('a')")
         pp.advance(conn,projects.row_for(conn,pid),fix)
         assert projects.view(conn,pid)["generated"]==1
+
+def test_legacy_invalid_java_hidden_and_retryable(database):
+    from psycopg.types.json import Jsonb
+    with database() as conn:
+        pid=projects.create(conn,{"A.java":"class A {}"},"old java","upload",True,"java17")["project_id"]
+        d=pp.rows(conn,pid)[0]["descriptor"]
+        a=pp.generate({"A.java":"class A {}"},d,"java17",lambda _:response("class A {}"))
+        a["validation"]={"status":"failed","diagnostic":"old compiler error"}
+        conn.execute("UPDATE ll_modern.project_parts SET status='generated',artifact=%s WHERE project_id=%s",(Jsonb(a),pid))
+        view=projects.view(conn,pid)
+        assert view["generated"]==0 and view["units"][0]["proposal_id"] is None
+        assert pp.retry_failed(conn,pid)["requeued"]==1
