@@ -40,6 +40,7 @@ services:
       PGDATABASE: legacylift
       PGUSER: legacylift_app
       PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_PROVIDER: ${LLM_PROVIDER:-https}
       LLM_CHAT_URL: ${LLM_CHAT_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}

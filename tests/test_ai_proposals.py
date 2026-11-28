@@ -34,3 +34,23 @@ def test_repair_provenance():
     result=proposal(FILES,"main.cbl",True,previous=old,counterexamples=[{"input":1000000,"expected":50000,"actual":0}],provider=stub)
     assert result["evidence"]["previous_python_sha256"]
     assert result["evidence"]["counterexamples_sha256"]
+
+def test_ollama_provider_config(monkeypatch):
+    from modernization.llm import provider_config,ConfigurationError
+    monkeypatch.setenv("LLM_PROVIDER","ollama")
+    monkeypatch.setenv("LLM_CHAT_URL","http://host.docker.internal:11434/v1/chat/completions")
+    monkeypatch.setenv("LLM_MODEL","qwen2.5-coder:3b")
+    monkeypatch.delenv("LLM_API_KEY",raising=False)
+    assert provider_config()[1:]==("qwen2.5-coder:3b",{},True)
+    monkeypatch.setenv("LLM_CHAT_URL","http://example.com/v1/chat/completions")
+    with pytest.raises(ConfigurationError): provider_config()
+    monkeypatch.setenv("LLM_CHAT_URL","http://localhost:11434/v1/chat/completions")
+    monkeypatch.setenv("LLM_API_KEY","secret")
+    with pytest.raises(ConfigurationError): provider_config()
+
+def test_http_disabled_by_default(monkeypatch):
+    from modernization.llm import provider_config,ConfigurationError
+    monkeypatch.delenv("LLM_PROVIDER",raising=False)
+    monkeypatch.setenv("LLM_CHAT_URL","http://localhost:11434/v1/chat/completions")
+    monkeypatch.setenv("LLM_MODEL","qwen2.5-coder:3b")
+    with pytest.raises(ConfigurationError): provider_config()

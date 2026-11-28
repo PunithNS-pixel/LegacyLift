@@ -22,18 +22,31 @@ Do not use network, subprocesses, filesystem or external packages in the propose
 Return only a JSON object with keys python_code (string), notes (array of strings), assumptions (array of strings).
 Do not claim successful verification. No tool calls."""
 
-def complete(messages):
+def provider_config():
     url=os.getenv("LLM_CHAT_URL","")
     key=os.getenv("LLM_API_KEY","")
     model=os.getenv("LLM_MODEL","")
+    mode=os.getenv("LLM_PROVIDER","https")
+    if mode=="ollama":
+        allowed={"http://127.0.0.1:11434/v1/chat/completions","http://localhost:11434/v1/chat/completions","http://host.docker.internal:11434/v1/chat/completions"}
+        if url not in allowed or not model or ":" not in model or model.endswith(":cloud") or key:
+            raise ConfigurationError("Ollama requires an allowed local URL, explicit local model tag and empty LLM_API_KEY")
+        return url,model,{},True
     parsed=urlsplit(url)
-    if not url or not model or parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
-        raise ConfigurationError("configure an HTTPS LLM_CHAT_URL and LLM_MODEL")
-    headers={"Content-Type":"application/json"}
+    if mode!="https" or not url or not model or parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ConfigurationError("configure HTTPS LLM_CHAT_URL and LLM_MODEL, or opt in to local Ollama")
+    headers={}
     if key: headers["Authorization"]="Bearer "+key
+    return url,model,headers,False
+
+def complete(messages):
+    url,model,headers,local=provider_config()
+    headers["Content-Type"]="application/json"
+    body={"model":model,"messages":messages,"temperature":0}
+    if local: body.update({"response_format":{"type":"json_object"},"max_tokens":2048})
     try:
-        with httpx.Client(timeout=httpx.Timeout(90,connect=10),follow_redirects=False) as client:
-            with client.stream("POST",url,headers=headers,json={"model":model,"messages":messages,"temperature":0}) as response:
+        with httpx.Client(timeout=httpx.Timeout(180 if local else 90,connect=10),follow_redirects=False,trust_env=not local) as client:
+            with client.stream("POST",url,headers=headers,json=body) as response:
                 response.raise_for_status()
                 chunks=[]; size=0
                 for chunk in response.iter_bytes():
