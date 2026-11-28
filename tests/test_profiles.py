@@ -149,12 +149,15 @@ def test_large_file_sent_entirely_and_repair_receives_entire_file():
         pp.generate(files,{**d,"whole_file":False,"end":6500},"cobol-python",lambda _:pytest.fail("must not call model"))
 
 def test_old_split_plan_stops_and_restarts_as_full_files(database):
-    from psycopg.types.json import Jsonb
+    from modernization.llm import fingerprint
     with database() as conn:
         files={"A.cbl":"PROGRAM-ID. A.\n"+"DISPLAY 'x'.\n"*800,"B.cbl":"PROGRAM-ID. B."}
         pid=projects.create(conn,files,"old","upload",True)["project_id"]
         d=pp.rows(conn,pid)[0]["descriptor"]
-        conn.execute("UPDATE ll_modern.project_parts SET descriptor=%s WHERE project_id=%s AND part_id=%s",(Jsonb({**d,"whole_file":False,"end":6500}),pid,d["part_id"]))
+        # Insert a historical partial descriptor using the app role (descriptors are immutable).
+        old={**d,"whole_file":False,"end":6500}
+        old["part_id"]=fingerprint(old)
+        pp.add_parts(conn,pid,[old])
         assert projects.view(conn,pid)["legacy_split_plan"]
         pp.advance(conn,projects.row_for(conn,pid),lambda _:pytest.fail("must not call model"))
         assert projects.view(conn,pid)["status"]=="failed"
