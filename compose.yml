@@ -94,6 +94,28 @@ services:
     depends_on:
       modernization:
         condition: service_started
+  project-worker:
+    build: .
+    command: ["python","-m","modernization.project_worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      assurance:
+        condition: service_started
   frontend:
     build: ./frontend
     ports:

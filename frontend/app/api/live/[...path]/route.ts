@@ -2,8 +2,8 @@ import {NextRequest} from "next/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const id="[a-f0-9]{64}";
-const allowedGet=new RegExp("^runs/"+id+"/(review|passport|bundle)$|^runs/"+id+"/units/unit-"+id+"/source$|^proposals/"+id+"$");
-const allowedPost=new RegExp("^repositories$|^repositories/"+id+"/runs$|^repositories/(assess-zip|index-zip)$|^fixture-benchmark$|^verify-run/"+id+"$");
+const allowedGet=new RegExp("^projects(?:/[a-f0-9]{32}(?:/source)?)?$|^runs/"+id+"/(review|passport|bundle)$|^runs/"+id+"/units/unit-"+id+"/source$|^proposals/"+id+"$");
+const allowedPost=new RegExp("^projects(?:/zip)?$|^repositories$|^repositories/"+id+"/runs$|^repositories/(assess-zip|index-zip)$|^fixture-benchmark$|^verify-run/"+id+"$");
 async function proxy(req:NextRequest,{params}:{params:Promise<{path:string[]}>}){
  const path=(await params).path.join("/");
  const post=req.method==="POST";
