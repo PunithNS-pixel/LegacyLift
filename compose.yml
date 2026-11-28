@@ -48,6 +48,7 @@ services:
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
+      ASSURANCE_REPORT_TOKEN: ${ASSURANCE_REPORT_TOKEN:-}
     depends_on:
       db-migrate:
         condition: service_completed_successfully
