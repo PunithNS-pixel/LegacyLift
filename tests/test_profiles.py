@@ -26,6 +26,7 @@ def test_project_candidate_progress(database):
         pid=projects.create(conn,f,"Python","upload",True,"python3")["project_id"]
         p=projects.row_for(conn,pid)
         assert p["strategy"]=="candidate_parts"
+        assert projects.view(conn,pid)["units"][0]["validation"] is None
         pp.advance(conn,p,lambda _: (json.dumps({"python_code":"print('hello')","notes":[],"assumptions":[]}),"test"))
         pp.advance(conn,projects.row_for(conn,pid))
         v=projects.view(conn,pid)

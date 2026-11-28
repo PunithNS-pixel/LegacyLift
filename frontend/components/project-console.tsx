@@ -53,7 +53,7 @@ export default function ProjectConsole({section,assessment}:{section:string;asse
  useEffect(()=>{if(!pid)return;let alive=true;let timer:ReturnType<typeof setTimeout>;async function poll(){try{const p=await api<Project>("projects/"+pid);if(alive){setProject(p);setPollError("");setRecent(rows=>rows.map(row=>row.project_id===p.project_id?{...row,status:p.status}:row))}}catch(e){if(alive)setPollError(String(e))}finally{if(alive)timer=setTimeout(poll,3000)}}void poll();return()=>{alive=false;clearTimeout(timer)}},[pid]);
  const unit=project?.units.find(u=>u.unit_id===selected&&u.proposal_id)??project?.units.find(u=>u.proposal_id);
  useEffect(()=>{let alive=true;setArtifact(null);if(unit?.proposal_id)api<Artifact>(project?.strategy==="candidate_parts"?"projects/"+pid+"/parts/"+unit.proposal_id:"proposals/"+unit.proposal_id).then(a=>{if(alive)setArtifact(a)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[pid,unit?.proposal_id,project?.strategy]);
- useEffect(()=>{let alive=true;setSource("");if(pid&&unit)api<{source:string}>("projects/"+pid+"/source?path="+encodeURIComponent(unit.files[0])).then(d=>{if(alive)setSource(d.source)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[pid,unit?.unit_id]);
+ useEffect(()=>{let alive=true;setSource("");if(pid&&unit)api<{source:string}>("projects/"+pid+"/source?path="+encodeURIComponent(unit.files[0])).then(d=>{if(alive)setSource(unit.descriptor?Array.from(d.source).slice(unit.descriptor.start,unit.descriptor.end).join(""):d.source)}).catch(e=>{if(alive)setErr(String(e))});return()=>{alive=false}},[pid,unit?.unit_id]);
  async function start(){
   if(busy||!consent)return;setBusy(true);setErr("");
   try{
