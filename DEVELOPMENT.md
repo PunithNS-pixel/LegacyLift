@@ -7,3 +7,9 @@ Docker: `docker compose up --build -d` then `docker compose exec modernization p
 POST /api/analyze with {"files":{"main.cbl":"PROGRAM-ID. MAIN. CALL \"SUB\".","sub.cbl":"PROGRAM-ID. SUB."}}. POST /api/context with same files and entry "main.cbl". POST /api/reference/interest with {"balance_paise":1000000}.
 ## Scope
 Literal CALL/COPY discovery, cycle-safe dependency closure, SHA-256 source inventory, bounded context, explicit unresolved dependencies, one handwritten reference and one COBOL interest fixture. No actual LLM translation, full parser, vector retrieval, persistent banking system, job queue, verification gate or AWS deployment yet. The API is local development only; use authentication and ingress request limits before exposing it. No user source is sent to a model.
+
+## v0.2 — structured analysis and migration planning
+- POST /api/parse: {"source":"...COBOL...","path":"interest.cbl"} returns source-linked AST, fields, IF rules, diagnostics and unverified status. Only the documented free-format line-oriented subset is supported.
+- POST /api/plan: same payload as /api/analyze; returns SCC migration units, dependency-first waves and propagated review requirements. It uses the existing heuristic dependency inventory, not a complete compiler.
+- From root run python -m pytest -v and python -m benchmarks.repository_analysis. Benchmark is synthetic inventory/planning only; report actual measurements separately.
+- No execution of arbitrary uploaded source. No proof, LLM, semantic RAG, or deployment automation yet.

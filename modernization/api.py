@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from .analyzer import analyze, context_for
 from .reference import interest
 
-app=FastAPI(title='LegacyLift Modernization',version='0.1.0')
+app=FastAPI(title='LegacyLift Modernization',version='0.2.0')
 class Sources(BaseModel):
     files:dict[str,str]
 class ContextRequest(Sources):
@@ -13,7 +13,7 @@ class InterestRequest(BaseModel):
     balance_paise:int=Field(strict=True,ge=0,le=999999999999)
 
 @app.get('/health')
-def health(): return {'status':'ok','version':'0.1.0'}
+def health(): return {'status':'ok','version':'0.2.0'}
 
 @app.post('/api/analyze')
 def analyze_repository(req:Sources):
@@ -28,3 +28,20 @@ def build_context(req:ContextRequest):
 @app.post('/api/reference/interest')
 def reference_interest(req:InterestRequest):
     return {'interest_paise':interest(req.balance_paise),'implementation':'handwritten_reference','verification_status':'not_verified_by_api'}
+
+from .structured import parse
+from .planner import plan
+
+class ParseRequest(BaseModel):
+    source:str=Field(min_length=1,max_length=200000)
+    path:str=Field(default="source.cbl",min_length=1,max_length=500)
+
+@app.post('/api/parse')
+def parse_source(req:ParseRequest):
+    try: return parse(req.source,req.path)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+
+@app.post('/api/plan')
+def migration_plan(req:Sources):
+    try: return plan(req.files)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
