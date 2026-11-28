@@ -91,7 +91,7 @@ def compile_java(code,path,release):
                 "diagnostic":result.stderr.replace(tmp,"<temporary>")[:1500]}
         except (OSError,subprocess.TimeoutExpired): return {"status":"not_run","reason":"compiler unavailable or timed out"}
 
-def generate(files,d,profile,provider=complete):
+def generate(files,d,profile,provider=complete,previous=None):
     _,target,ext=profile_config(profile)
     source=files[d["path"]]
     fragment=source[d["start"]:d["end"]]
@@ -102,6 +102,10 @@ def generate(files,d,profile,provider=complete):
         "For a partial file return a self-contained illustrative code fragment for the supplied span, not a claim of full program coverage. "
         "Never execute code or use external tools.")
     payload={"path":d["path"],"target":target,"whole_file":d["whole_file"],"start_line":d["start_line"],"end_line":d["end_line"],"source":fragment}
+    if previous is not None:
+        payload["previous_candidate"]=previous["code"][:6500]
+        payload["compiler_diagnostic"]=previous["validation"].get("diagnostic","")[:1200]
+        instruction+=" Correct the previous compiler error while preserving the source behavior; do not invent dependencies."
     text=json.dumps(payload,ensure_ascii=False,separators=(",",":"))
     output,model=provider([{"role":"system","content":instruction},{"role":"user","content":text}])
     try: result=json.loads(output)
@@ -119,7 +123,8 @@ def generate(files,d,profile,provider=complete):
         validation=compile_java(code,d["path"],release)
         # Compile error becomes honest evidence, not a false equivalence result.
     evidence={"model":model,"source_sha256":d["source_sha256"],"fragment_sha256":d["fragment_sha256"],
-              "code_sha256":sha(code),"prompt_sha256":sha(instruction+"\n"+text),"target":target,"descriptor":d}
+              "code_sha256":sha(code),"prompt_sha256":sha(instruction+"\n"+text),"target":target,"descriptor":d,
+              "previous_candidate_id":previous["candidate_id"] if previous else None}
     return {"code":code,"target":target,"extension":ext,"notes":result["notes"],"assumptions":result["assumptions"],
             "evidence":evidence,"candidate_id":fingerprint(evidence),"validation":validation,
             "status":"unverified","deployment_allowed":False}
@@ -127,6 +132,11 @@ def generate(files,d,profile,provider=complete):
 def add_parts(conn,pid,descriptors):
     for d in descriptors:
         conn.execute("INSERT INTO ll_modern.project_parts(project_id,part_id,descriptor) VALUES (%s,%s,%s)",(pid,d["part_id"],Jsonb(d)))
+
+def summaries(conn,pid):
+    return conn.execute("""SELECT project_id,part_id,descriptor,status,attempts,error,
+        artifact->'validation' AS validation,artifact->>'candidate_id' AS candidate_id
+        FROM ll_modern.project_parts WHERE project_id=%s ORDER BY descriptor->>'path',(descriptor->>'start')::integer""",(pid,)).fetchall()
 
 def rows(conn,pid):
     return conn.execute("SELECT * FROM ll_modern.project_parts WHERE project_id=%s ORDER BY descriptor->>'path',(descriptor->>'start')::integer",(pid,)).fetchall()
@@ -138,8 +148,16 @@ def advance(conn,p,provider=complete):
         # Session lock serializes callers. A crash before commit repeats just this part.
         n=part["attempts"]+1
         try:
-            artifact=generate(p["files"],part["descriptor"],p["profile"],provider)
-            conn.execute("UPDATE ll_modern.project_parts SET status='generated',artifact=%s,attempts=%s,error=NULL WHERE project_id=%s AND part_id=%s",(Jsonb(artifact),n,pid,part["part_id"]))
+            previous=part["artifact"] if part["artifact"] and part["artifact"]["validation"]["status"]=="failed" else None
+            artifact=generate(p["files"],part["descriptor"],p["profile"],provider,previous)
+            compiler_failed=artifact["validation"]["status"]=="failed"
+            if previous:
+                artifact["compiler_attempts"]=[*previous.get("compiler_attempts",[]),
+                    {"candidate_id":previous["candidate_id"],"evidence":previous["evidence"],"validation":previous["validation"]}]
+            retry=compiler_failed and n<3 and len(artifact["code"])<=6500
+            state="queued" if retry else "generated"
+            error="Java compile failed; correcting candidate" if retry else "Java compile failed; review dependencies and diagnostics" if compiler_failed else None
+            conn.execute("UPDATE ll_modern.project_parts SET status=%s,artifact=%s,attempts=%s,error=%s WHERE project_id=%s AND part_id=%s",(state,Jsonb(artifact),n,error,pid,part["part_id"]))
         except (ModelError,ConfigurationError,ValueError) as exc:
             conn.execute("UPDATE ll_modern.project_parts SET status=%s,attempts=%s,error=%s WHERE project_id=%s AND part_id=%s",
                 ("failed" if n>=3 or isinstance(exc,(ConfigurationError,ValueError)) else "queued",n,str(exc)[:300],pid,part["part_id"]))
@@ -165,6 +183,7 @@ def bundle(conn,pid):
                 a=artifact(conn,pid,p["part_id"])
                 path="candidates/"+p["part_id"]+a["extension"]
                 z.writestr(path,a["code"]);item.update(candidate_path=path,evidence=a["evidence"],validation=a["validation"])
+            if p["artifact"]: item["compiler_attempts"]=a.get("compiler_attempts",[])
             manifest.append(item)
         z.writestr("manifest.json",json.dumps({"project_id":pid,"parts":manifest,"deployment_allowed":False,"scope":"unlinked candidates, incomplete or unverified; do not execute"},indent=2))
     return buf.getvalue()

@@ -78,11 +78,11 @@ def view(conn,pid):
     units=[{**u,"run_id":r["run_id"]} for r in runs for u in r["units"]]
     if p["strategy"]=="candidate_parts":
         units=[{"unit_id":x["part_id"],"run_id":"","files":[x["descriptor"]["path"]],"state":x["status"],
-            "review_status":"manual_review_required" if x["artifact"] else "not_available",
-            "revision":0,"proposal_id":x["part_id"] if x["artifact"] else None,
+            "review_status":"manual_review_required" if x["candidate_id"] and x["status"]=="generated" else "not_available",
+            "revision":0,"proposal_id":x["part_id"] if x["candidate_id"] and x["status"]=="generated" else None,
             "reason":x["error"],"job_attempts":x["attempts"],"descriptor":x["descriptor"],
             "validation":x["artifact"]["validation"] if x["artifact"] else None,"review_history":[]}
-            for x in profile_parts.rows(conn,pid)]
+            for x in profile_parts.summaries(conn,pid)]
     counts={}
     for u in units:
         k=u["review_status"]; counts[k]=counts.get(k,0)+1

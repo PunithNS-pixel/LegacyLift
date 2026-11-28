@@ -36,3 +36,27 @@ def test_project_candidate_progress(database):
         assert retry["project_id"]!=pid
 def test_profile_rejects_wrong_language():
     with pytest.raises(ValueError): pp.validate_files({"x.java":"class X {}"},"cobol-python")
+
+@pytest.mark.skipif(not shutil.which("javac"),reason="JDK required")
+def test_java_compiler_guided_retry(database):
+    old="public class Hello { public static String message(){String s=\"hello\"; return s;} }"
+    good="public class Hello { public static String message(){var s=\"hello\"; return s;} }"
+    bad="public class Hello { public static String message(){return missing;} }"
+    assert pp.compile_java(old,"Hello.java",8)["status"]=="passed"
+    assert pp.compile_java(good,"Hello.java",17)["status"]=="passed"
+    assert pp.compile_java(good,"Hello.java",8)["status"]=="failed"
+    with database() as conn:
+        pid=projects.create(conn,{"Hello.java":old},"Java upgrade","upload",True,"java17")["project_id"]
+        pp.advance(conn,projects.row_for(conn,pid),lambda _: (json.dumps({"python_code":bad,"notes":[],"assumptions":[]}),"test"))
+        assert pp.rows(conn,pid)[0]["status"]=="queued"
+        def fix(messages):
+            data=json.loads(messages[1]["content"])
+            assert data["previous_candidate"]==bad
+            assert "missing" in data["compiler_diagnostic"]
+            return json.dumps({"python_code":good,"notes":[],"assumptions":[]}),"test"
+        pp.advance(conn,projects.row_for(conn,pid),fix)
+        part=pp.rows(conn,pid)[0]
+        assert part["status"]=="generated"
+        assert part["artifact"]["validation"]["status"]=="passed"
+        assert part["artifact"]["compiler_attempts"][0]["validation"]["status"]=="failed"
+        assert projects.view(conn,pid)["units"][0]["validation"]["status"]=="passed"
