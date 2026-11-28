@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: legacylift
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}
+      POSTGRES_DB: legacylift
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ll_data_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legacylift -d legacylift"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  ll_data_pg:
