@@ -19,3 +19,6 @@ See legacy/README.md for operation commands, fixed-width record layout and durab
 
 ## v0.4
 Modern reference bank and PostgreSQL setup: see modern_bank/README.md. Copy .env.example to .env and replace secrets before Docker Compose. The previous CLI still works; bank API routes require X-Bank-Token. No real data or credentials in git.
+
+## v0.5 — AI translation and repair proposals
+POST /api/retrieve, /api/modernize and /api/repair require X-Bank-Token. Retrieve accepts files, entry, optional query. Modernize additionally requires consent_to_send_source=true. Repair also accepts previous_python and counterexamples (list of objects). Configure LLM_CHAT_URL (full HTTPS chat-completions endpoint), LLM_MODEL and LLM_API_KEY in ignored .env. Without a provider, generation fails explicitly. All generated code remains inert and unverified; only syntax is checked. The dependency closure cannot be silently truncated; missing or dynamic dependencies block proposal generation. Optional lexical retrieval is not semantic embeddings or pgvector. The provider can receive entire selected source files and repair evidence, so never send sensitive data without authorization. Model tests use a stub, not a real provider. No automatic execution, deployment or repair loop yet. The modern reference bank is still handwritten and independent of proposals.

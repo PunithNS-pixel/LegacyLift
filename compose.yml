@@ -40,6 +40,9 @@ services:
       PGDATABASE: legacylift
       PGUSER: legacylift_app
       PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
       BANK_API_TOKEN: ${BANK_API_TOKEN:?set BANK_API_TOKEN in .env}
     depends_on:
       db-migrate:
