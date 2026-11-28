@@ -51,6 +51,29 @@ services:
         condition: service_completed_successfully
     volumes:
       - bank-state:/app/bank-state
+  worker:
+    build: .
+    command: ["python","-m","modernization.worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      PGHOST: postgres
+      PGDATABASE: legacylift
+      PGUSER: legacylift_app
+      PGPASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      LLM_EMBED_URL: ${LLM_EMBED_URL:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-https}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
 volumes:
   bank-state:
   postgres-data:
